@@ -1,9 +1,600 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-    <title>Test Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物流管理系统</title>
+    <!-- 引入 Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f5f7fa;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        /* 侧边栏样式 */
+        .sidebar {
+            height: 100vh;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 220px;
+            padding-top: 20px;
+        }
+        .sidebar .brand {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 10px;
+        }
+        .sidebar .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar .nav-item:hover,
+        .sidebar .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left: 3px solid #ffc107;
+        }
+        .sidebar .nav-item i {
+            width: 24px;
+            margin-right: 10px;
+        }
+        /* 主内容区 */
+        .main-content {
+            margin-left: 220px;
+            padding: 20px;
+        }
+        .top-bar {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        /* 数据卡片 */
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+        }
+        /* 内容面板 */
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        /* 页面切换 */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
 </head>
 <body>
-    <h1>DDDDDDDDD</h1>
-    <p>This is a simple HTML page for testing purposes.</p>
+
+<!-- 侧边栏 -->
+<div class="sidebar">
+    <div class="brand">
+        <i class="fas fa-truck-fast"></i> 物流管理系统
+    </div>
+    <div class="nav-item active" onclick="switchPage('dashboard')">
+        <i class="fas fa-gauge-high"></i> 数据概览
+    </div>
+    <div class="nav-item" onclick="switchPage('order')">
+        <i class="fas fa-file-invoice"></i> 订单管理
+    </div>
+    <div class="nav-item" onclick="switchPage('warehouse')">
+        <i class="fas fa-warehouse"></i> 仓储管理
+    </div>
+    <div class="nav-item" onclick="switchPage('delivery')">
+        <i class="fas fa-truck"></i> 配送管理
+    </div>
+    <div class="nav-item" onclick="switchPage('system')">
+        <i class="fas fa-users-gear"></i> 用户管理
+    </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="main-content">
+    <!-- 顶部栏 -->
+    <div class="top-bar">
+        <h5 class="m-0">物流管理后台</h5>
+        <div>
+            <span class="me-3"><i class="fas fa-user-circle"></i> 管理员</span>
+            <span class="text-muted">2026-09-22</span>
+        </div>
+    </div>
+
+    <!-- 1. 数据概览页 -->
+    <div id="page-dashboard" class="page active">
+        <!-- 数据卡片 -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon" style="background:#409eff">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="number">128</div>
+                    <div class="label">今日订单总数</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon" style="background:#e6a23c">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="number">36</div>
+                    <div class="label">待处理订单</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon" style="background:#f56c6c">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="number">8</div>
+                    <div class="label">库存预警</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon" style="background:#67c23a">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="number">52</div>
+                    <div class="label">配送中订单</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="panel">
+                    <div class="panel-title">近7天订单趋势</div>
+                    <canvas id="orderChart" height="100"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel">
+                    <div class="panel-title">库存占比</div>
+                    <canvas id="stockChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">最近订单</div>
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>订单号</th>
+                        <th>收货人</th>
+                        <th>货物名称</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>WL20260922001</td>
+                        <td>张三</td>
+                        <td>电子产品配件</td>
+                        <td><span class="status-badge bg-warning text-dark">待审核</span></td>
+                        <td>2026-09-22 10:23</td>
+                    </tr>
+                    <tr>
+                        <td>WL20260922002</td>
+                        <td>李四</td>
+                        <td>服装鞋帽</td>
+                        <td><span class="status-badge bg-primary text-white">配送中</span></td>
+                        <td>2026-09-22 09:15</td>
+                    </tr>
+                    <tr>
+                        <td>WL20260921008</td>
+                        <td>王五</td>
+                        <td>日用百货</td>
+                        <td><span class="status-badge bg-success text-white">已签收</span></td>
+                        <td>2026-09-21 16:42</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. 订单管理页 -->
+    <div id="page-order" class="page">
+        <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="panel-title m-0">订单管理</div>
+                <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 新建订单</button>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <input type="text" class="form-control form-control-sm" placeholder="订单号/收货人">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm">
+                        <option>全部状态</option>
+                        <option>待审核</option>
+                        <option>已审核</option>
+                        <option>待出库</option>
+                        <option>配送中</option>
+                        <option>已签收</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-primary btn-sm"><i class="fas fa-search"></i> 查询</button>
+                </div>
+            </div>
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>订单号</th>
+                        <th>发货人</th>
+                        <th>收货人</th>
+                        <th>收货地址</th>
+                        <th>货物</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>WL20260922001</td>
+                        <td>深圳科技公司</td>
+                        <td>张三</td>
+                        <td>广州市天河区</td>
+                        <td>电子配件 x10</td>
+                        <td><span class="status-badge bg-warning text-dark">待审核</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">详情</button>
+                            <button class="btn btn-sm btn-outline-success">审核</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>WL20260922002</td>
+                        <td>广州贸易公司</td>
+                        <td>李四</td>
+                        <td>深圳市南山区</td>
+                        <td>服装 x50</td>
+                        <td><span class="status-badge bg-info text-white">已审核</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">详情</button>
+                            <button class="btn btn-sm btn-outline-warning">出库</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>WL20260921005</td>
+                        <td>东莞工厂</td>
+                        <td>王五</td>
+                        <td>佛山市南海区</td>
+                        <td>五金零件 x200</td>
+                        <td><span class="status-badge bg-primary text-white">配送中</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">详情</button>
+                            <button class="btn btn-sm btn-outline-success">签收</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>WL20260920012</td>
+                        <td>中山供应商</td>
+                        <td>赵六</td>
+                        <td>珠海市香洲区</td>
+                        <td>日用百货 x30</td>
+                        <td><span class="status-badge bg-success text-white">已完成</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">详情</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. 仓储管理页 -->
+    <div id="page-warehouse" class="page">
+        <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="panel-title m-0">库存管理</div>
+                <div>
+                    <button class="btn btn-success btn-sm me-2"><i class="fas fa-download"></i> 入库登记</button>
+                    <button class="btn btn-warning btn-sm"><i class="fas fa-upload"></i> 出库核销</button>
+                </div>
+            </div>
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>SKU编号</th>
+                        <th>商品名称</th>
+                        <th>库存数量</th>
+                        <th>库位</th>
+                        <th>预警阈值</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SKU001</td>
+                        <td>电子配件A</td>
+                        <td>120</td>
+                        <td>A-01-02</td>
+                        <td>50</td>
+                        <td><span class="status-badge bg-success text-white">正常</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td>SKU002</td>
+                        <td>服装B款</td>
+                        <td>35</td>
+                        <td>B-03-05</td>
+                        <td>50</td>
+                        <td><span class="status-badge bg-danger text-white">库存不足</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td>SKU003</td>
+                        <td>五金零件C</td>
+                        <td>500</td>
+                        <td>C-02-01</td>
+                        <td>100</td>
+                        <td><span class="status-badge bg-success text-white">正常</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td>SKU004</td>
+                        <td>日用百货D</td>
+                        <td>8</td>
+                        <td>D-01-03</td>
+                        <td>20</td>
+                        <td><span class="status-badge bg-danger text-white">库存不足</span></td>
+                        <td><button class="btn btn-sm btn-outline-primary">详情</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. 配送管理页 -->
+    <div id="page-delivery" class="page">
+        <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="panel-title m-0">配送管理</div>
+                <button class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> 分配配送员</button>
+            </div>
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>配送单号</th>
+                        <th>关联订单</th>
+                        <th>配送员</th>
+                        <th>车辆</th>
+                        <th>当前状态</th>
+                        <th>更新时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>PS20260922001</td>
+                        <td>WL20260922002</td>
+                        <td>陈师傅</td>
+                        <td>粤B12345</td>
+                        <td><span class="status-badge bg-primary text-white">运输中</span></td>
+                        <td>2026-09-22 11:30</td>
+                        <td><button class="btn btn-sm btn-outline-primary">轨迹</button></td>
+                    </tr>
+                    <tr>
+                        <td>PS20260922002</td>
+                        <td>WL20260921005</td>
+                        <td>刘师傅</td>
+                        <td>粤B67890</td>
+                        <td><span class="status-badge bg-warning text-dark">已揽收</span></td>
+                        <td>2026-09-22 10:00</td>
+                        <td><button class="btn btn-sm btn-outline-primary">轨迹</button></td>
+                    </tr>
+                    <tr>
+                        <td>PS20260921008</td>
+                        <td>WL20260920012</td>
+                        <td>张师傅</td>
+                        <td>粤B11111</td>
+                        <td><span class="status-badge bg-success text-white">已送达</span></td>
+                        <td>2026-09-21 18:20</td>
+                        <td><button class="btn btn-sm btn-outline-primary">详情</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 5. 用户管理页 -->
+    <div id="page-system" class="page">
+        <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="panel-title m-0">用户管理</div>
+                <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 新增用户</button>
+            </div>
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>账号</th>
+                        <th>姓名</th>
+                        <th>角色</th>
+                        <th>手机号</th>
+                        <th>创建时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>admin</td>
+                        <td>系统管理员</td>
+                        <td>系统管理员</td>
+                        <td>13800000000</td>
+                        <td>2026-01-01</td>
+                        <td><span class="status-badge bg-success text-white">启用</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">编辑</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>oper01</td>
+                        <td>李运营</td>
+                        <td>运营专员</td>
+                        <td>13800000001</td>
+                        <td>2026-03-15</td>
+                        <td><span class="status-badge bg-success text-white">启用</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">编辑</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>ware01</td>
+                        <td>王仓库</td>
+                        <td>仓库管理员</td>
+                        <td>13800000002</td>
+                        <td>2026-04-20</td>
+                        <td><span class="status-badge bg-success text-white">启用</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">编辑</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>del01</td>
+                        <td>陈配送</td>
+                        <td>配送员</td>
+                        <td>13800000003</td>
+                        <td>2026-05-10</td>
+                        <td><span class="status-badge bg-success text-white">启用</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary">编辑</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 页面切换功能
+    function switchPage(pageName) {
+        // 隐藏所有页面
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
+        });
+        // 显示目标页面
+        document.getElementById('page-' + pageName).classList.add('active');
+        
+        // 切换侧边栏选中状态
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+    }
+
+    // 初始化图表
+    window.onload = function() {
+        // 订单趋势图
+        const orderCtx = document.getElementById('orderChart').getContext('2d');
+        new Chart(orderCtx, {
+            type: 'line',
+            data: {
+                labels: ['9-16', '9-17', '9-18', '9-19', '9-20', '9-21', '9-22'],
+                datasets: [{
+                    label: '订单数量',
+                    data: [85, 92, 78, 110, 95, 120, 128],
+                    borderColor: '#409eff',
+                    backgroundColor: 'rgba(64, 158, 255, 0.1)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 库存占比图
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+        new Chart(stockCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['电子配件', '服装', '五金零件', '日用百货'],
+                datasets: [{
+                    data: [30, 25, 28, 17],
+                    backgroundColor: ['#409eff', '#67c23a', '#e6a23c', '#f56c6c']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
