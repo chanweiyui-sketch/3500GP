@@ -884,4 +884,23 @@ body:has(.status-badge) .container {
         display: none;
     }
 
+    
+    select.form-control {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #344054;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    select.form-control:focus {
+        outline: none;
+        border-color: #4776e6;
+        box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.15);
+    }
+
 }

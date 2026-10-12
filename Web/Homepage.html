@@ -17,8 +17,6 @@
         </div>
 
         <form id="login-form" onsubmit="handleLogin(event)">
-
-            <!-- Role Dropdown -->
             <div class="mb-3">
                 <label for="Role" class="form-label">Login As</label>
                 <select id="Role" name="role" class="form-control" required>
@@ -70,16 +68,19 @@
 
     <script>
         const accounts = {
+
             Customer: {
                 password: "Customer",
                 role: "customer",
                 page: "CustomerPage.html"
             },
+
             Driver: {
                 password: "Driver",
                 role: "driver",
                 page: "DriverPage.html"
             },
+
             Admin: {
                 password: "Admin",
                 role: "admin",
