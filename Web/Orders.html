@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訂單信息與狀態 - 速達物流 (香港) 管理系統</title>
+    <!-- 全站共用樣式表 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===================================================
+         【左側導覽列】頁面跳轉連結
+         =================================================== -->
+    <nav class="sidebar" aria-label="系統導覽列">
+        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> 物流運營管理中心</div>
+        
+        <a href="Dashboard.html" class="nav-item">
+            <i class="fas fa-gauge-high" aria-hidden="true"></i> 運營數據總覽
+        </a>
+        <!-- 當前頁面高亮：訂單信息與狀態 -->
+        <a href="Orders.html" class="nav-item active">
+            <i class="fas fa-file-invoice" aria-hidden="true"></i> 訂單信息與狀態
+        </a>
+        <a href="Drivers.html" class="nav-item">
+            <i class="fas fa-truck" aria-hidden="true"></i> 旗下司機信息與狀態
+        </a>
+
+        <a href="HomePage.html" class="nav-item text-warning mt-4">
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> 登出系統
+        </a>
+    </nav>
+
+    <!-- ===================================================
+         【右側主要內容區】
+         =================================================== -->
+    <main class="main-content">
+        
+        <header class="top-bar">
+            <div>
+                <h5 class="m-0 fw-bold">全港訂單調度與生命週期管理</h5>
+                <small class="text-muted">訂單即時追蹤 ｜ 在途軌跡查詢 ｜ 司機調度派單</small>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> 調度主管 (Admin)</span>
+                <span class="text-muted">2026-10-13</span>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold m-0">📦 旗下承運訂單信息與即時狀態</h5>
+                
+                <!-- 搜尋與建立訂單按鈕 -->
+                <div class="d-flex gap-2">
+                    <input type="text" id="orderSearch" class="form-control select-table-inline" placeholder="搜尋訂單號 / 目的地..." onkeyup="filterOrders()">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="addNewOrderMock()">+ 新增托運訂單</button>
+                </div>
+            </div>
+
+            <!-- 訂單清單表格 -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>訂單編號</th>
+                            <th>發貨人 / 出發地</th>
+                            <th>收貨人 / 目的地</th>
+                            <th>貨物信息 (品名/重量)</th>
+                            <th>承運司機 (信息)</th>
+                            <th>訂單即時狀態</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body">
+                        <!-- 訂單 1 -->
+                        <tr class="order-row">
+                            <td><strong>ORD-20261013-001</strong></td>
+                            <td>順達電器 / 青衣嘉里物流中心</td>
+                            <td>豐澤電器 / 銅鑼灣時代廣場店</td>
+                            <td>智能家庭電器 / 3.8 噸</td>
+                            <td>
+                                <strong>陳志強</strong><br>
+                                <small class="text-muted">TK 8892 (9811 2233)</small>
+                            </td>
+                            <td><span class="status-badge bg-primary">幹線在途中</span></td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('訂單軌跡：\n出庫時間：2026-10-13 09:15\n當前位置：青葵公路 (往九龍方向)\n預計抵達：今日 15:30')">
+                                    查看軌跡
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- 訂單 2：待指派 -->
+                        <tr class="order-row" id="order-row-002">
+                            <td><strong>ORD-20261013-002</strong></td>
+                            <td>聯創精密 / 葵涌三號貨櫃碼頭物流園</td>
+                            <td>科技研發所 / 沙田香港科學園</td>
+                            <td>精密電子模組零件 / 5.2 噸</td>
+                            <td class="assigned-driver-cell"><span class="text-muted">尚未指派</span></td>
+                            <td class="order-status-cell"><span class="status-badge bg-warning">待指派司機</span></td>
+                            <td>
+                                <select class="form-select select-table-inline" onchange="assignOrderDriver('order-row-002', this.value)">
+                                    <option value="">指派司機...</option>
+                                    <option value="李長勝 (UY 3340)">李長勝 (空閒)</option>
+                                    <option value="張建國 (VF 7762)">張建國 (空閒)</option>
+                                </select>
+                            </td>
+                        </tr>
+
+                        <!-- 訂單 3：已完成 -->
+                        <tr class="order-row">
+                            <td><strong>ORD-20261012-089</strong></td>
+                            <td>佳佳生鮮 / 屯門內河碼頭冷鏈倉</td>
+                            <td>百佳超級市場 / 上水彩園商場中心</td>
+                            <td>低溫乳品及急凍食材 / 2.8 噸</td>
+                            <td>
+                                <strong>李長勝</strong><br>
+                                <small class="text-muted">UY 3340 (6244 5566)</small>
+                            </td>
+                            <td><span class="badge bg-success">已簽收完成</span></td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('簽收詳情：\n簽收人：百佳上水倉收貨組（王主管）\n簽收時間：2026-10-12 18:20\n回執核銷：貨況良好無異常。')">
+                                    電子回執
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 訂單頁專屬互動腳本 -->
+    <script>
+        function assignOrderDriver(rowId, driverInfo) {
+            if (!driverInfo) return;
+
+            const row = document.getElementById(rowId);
+            row.querySelector('.assigned-driver-cell').innerHTML = `<strong>${driverInfo}</strong>`;
+            row.querySelector('.order-status-cell').innerHTML = `<span class="status-badge bg-primary">已指派 (待出發)</span>`;
+            
+            const actionTd = row.lastElementChild;
+            actionTd.innerHTML = `<button class="btn btn-sm btn-outline-danger" onclick="cancelOrderAssignment('${rowId}')">取消指派</button>`;
+
+            alert("訂單已成功指派給：" + driverInfo + "，狀態更新為「已指派」。");
+        }
+
+        function cancelOrderAssignment(rowId) {
+            const row = document.getElementById(rowId);
+            row.querySelector('.assigned-driver-cell').innerHTML = `<span class="text-muted">尚未指派</span>`;
+            row.querySelector('.order-status-cell').innerHTML = `<span class="status-badge bg-warning">待指派司機</span>`;
+            
+            const actionTd = row.lastElementChild;
+            actionTd.innerHTML = `
+                <select class="form-select select-table-inline" onchange="assignOrderDriver('${rowId}', this.value)">
+                    <option value="">指派司機...</option>
+                    <option value="李長勝 (UY 3340)">李長勝 (空閒)</option>
+                    <option value="張建國 (VF 7762)">張建國 (空閒)</option>
+                </select>
+            `;
+        }
+
+        function addNewOrderMock() {
+            const tbody = document.getElementById('orders-table-body');
+            const rand = Math.floor(100 + Math.random() * 900);
+            const newId = `ORD-20261013-${rand}`;
+            const rowId = `order-row-${rand}`;
+
+            const tr = document.createElement('tr');
+            tr.className = "order-row";
+            tr.id = rowId;
+            tr.innerHTML = `
+                <td><strong>${newId}</strong></td>
+                <td>香港國際機場超級一號貨站 (Hactl)</td>
+                <td>柴灣新翠商場物流中心</td>
+                <td>空運進口急件 / 2.3 噸</td>
+                <td class="assigned-driver-cell"><span class="text-muted">尚未指派</span></td>
+                <td class="order-status-cell"><span class="status-badge bg-warning">待指派司機</span></td>
+                <td>
+                    <select class="form-select select-table-inline" onchange="assignOrderDriver('${rowId}', this.value)">
+                        <option value="">指派司機...</option>
+                        <option value="李長勝 (UY 3340)">李長勝 (空閒)</option>
+                        <option value="張建國 (VF 7762)">張建國 (空閒)</option>
+                    </select>
+                </td>
+            `;
+            tbody.prepend(tr);
+            alert("已成功錄入香港本地新訂單：" + newId);
+        }
+
+        function filterOrders() {
+            const input = document.getElementById('orderSearch').value.toLowerCase();
+            document.querySelectorAll('#orders-table-body .order-row').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
