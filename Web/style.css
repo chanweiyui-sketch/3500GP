@@ -18,8 +18,7 @@
     --background: #f3f6fb;
     --surface: #ffffff;
     --border: #e2e8f0;
-    --radius: 12px;
-    --shadow: 0 5px 20px rgba(30, 55, 100, 0.07);
+    --radius: 0px;
     --transition: 0.2s ease;
 }
 
