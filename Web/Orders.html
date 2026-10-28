@@ -134,6 +134,27 @@
 
     <!-- 訂單頁專屬互動腳本 -->
     <script>
+        // 頁面載入時檢查是否有從 Drivers.html 帶入的指定司機
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const driverToAssign = urlParams.get('driver');
+
+            if (driverToAssign) {
+                // 尋找待指派的訂單
+                const pendingRow = document.getElementById('order-row-002');
+                if (pendingRow) {
+                    const select = pendingRow.querySelector('select');
+                    if (select) {
+                        select.value = driverToAssign;
+                        // 平滑滾動至該訂單並加上高亮提示
+                        pendingRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        select.style.border = '2px solid var(--primary)';
+                        select.focus();
+                    }
+                }
+            }
+        });
+
         function assignOrderDriver(rowId, driverInfo) {
             if (!driverInfo) return;
 

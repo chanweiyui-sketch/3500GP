@@ -73,7 +73,7 @@
                         </tr>
                     </thead>
                     <tbody id="drivers-table-body">
-                        <!-- 司機 1 -->
+                        <!-- 司機 1：運輸中（不可派送） -->
                         <tr class="driver-row">
                             <td><strong>DRV-001</strong></td>
                             <td><strong>陳志強</strong></td>
@@ -84,13 +84,11 @@
                             <td><span class="status-badge bg-primary">運輸中 (在途)</span></td>
                             <td>ORD-20261013-001</td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('司機檔案：\n姓名：陳志強\n健康狀況：良好\n今日已行駛：142 公里\n安全評分：98 分')">
-                                    檔案詳情
-                                </button>
+                                <span class="text-danger fw-bold">不可派送</span>
                             </td>
                         </tr>
 
-                        <!-- 司機 2 -->
+                        <!-- 司機 2：空閒待命（可派送 -> 跳轉 Orders.html） -->
                         <tr class="driver-row">
                             <td><strong>DRV-002</strong></td>
                             <td><strong>李長勝</strong></td>
@@ -101,13 +99,13 @@
                             <td><span class="badge bg-success">空閒待命 (可派單)</span></td>
                             <td><span class="text-muted">無承運任務</span></td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('司機李長勝目前於葵涌貨櫃碼頭基地待命，隨時可接受新訂單指派。')">
-                                    調度派單
-                                </button>
+                                <a href="Orders.html?driver=李長勝 (UY 3340)" class="btn btn-sm btn-success">
+                                    可派送
+                                </a>
                             </td>
                         </tr>
 
-                        <!-- 司機 3 -->
+                        <!-- 司機 3：空閒待命（可派送 -> 跳轉 Orders.html） -->
                         <tr class="driver-row">
                             <td><strong>DRV-003</strong></td>
                             <td><strong>張建國</strong></td>
@@ -118,13 +116,13 @@
                             <td><span class="badge bg-success">空閒待命 (可派單)</span></td>
                             <td><span class="text-muted">無承運任務</span></td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('司機張建國目前於屯門內河碼頭待命。')">
-                                    調度派單
-                                </button>
+                                <a href="Orders.html?driver=張建國 (VF 7762)" class="btn btn-sm btn-success">
+                                    可派送
+                                </a>
                             </td>
                         </tr>
 
-                        <!-- 司機 4 -->
+                        <!-- 司機 4：排休中（不可派送） -->
                         <tr class="driver-row">
                             <td><strong>DRV-004</strong></td>
                             <td><strong>趙明</strong></td>
@@ -135,9 +133,7 @@
                             <td><span class="badge bg-secondary">離線 / 排休中</span></td>
                             <td><span class="text-muted">-</span></td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" disabled>
-                                    不可指派
-                                </button>
+                                <span class="text-danger fw-bold">不可派送</span>
                             </td>
                         </tr>
                     </tbody>
