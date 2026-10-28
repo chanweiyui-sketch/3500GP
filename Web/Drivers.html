@@ -4,25 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>旗下司機信息與狀態 - 速達物流 (香港) 管理系統</title>
-    <!-- 第三方依賴：Bootstrap 5 樣式 -->
-    <!-- 全站共用樣式表 -->
+
+    <!-- 全站共用樣式表（沿用原檔，內容未作任何修改） -->
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ---------- 工具列：搜尋框與結果計數 ---------- */
+        .driver-search {
+            width: 260px;
+            min-height: 36px;
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .driver-count {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 576px) {
+            .driver-search { width: 100%; }
+        }
+
+        /* ---------- 表格：9 欄資料的列寬優化 ----------
+           style.css 的 .table-responsive table 只給 850px 最小寬度，
+           9 欄在 1086px 可用寬度下會把「DRV-001」「可派送」擠成兩行，
+           故本頁把短欄位設為不換行、並收窄儲存格內距。 */
+        .driver-table {
+            min-width: 1040px;
+            font-size: 13.5px;
+        }
+
+        .driver-table th,
+        .driver-table td {
+            padding: 12px 12px;
+        }
+
+        .driver-table td:nth-child(1),
+        .driver-table td:nth-child(2),
+        .driver-table td:nth-child(3),
+        .driver-table td:nth-child(6),
+        .driver-table td:nth-child(7),
+        .driver-table td:nth-child(8),
+        .driver-table td:nth-child(9) {
+            white-space: nowrap;
+        }
+
+        .driver-table .btn { white-space: nowrap; }
+    </style>
 </head>
 <body>
+
     <!-- ===================================================
          【左側導覽列】頁面跳轉連結
          =================================================== -->
     <nav class="sidebar" aria-label="系統導覽列">
         <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> 物流運營管理中心</div>
-        
-        <!-- 當前頁面高亮：運營數據總覽 -->
-        <a href="Dashboard.html" class="nav-item active">
+
+        <a href="Dashboard.html" class="nav-item">
             <i class="fas fa-gauge-high" aria-hidden="true"></i> 運營數據總覽
         </a>
         <a href="Orders.html" class="nav-item">
             <i class="fas fa-file-invoice" aria-hidden="true"></i> 訂單信息與狀態
         </a>
-        <a href="Drivers.html" class="nav-item">
+        <!-- 當前頁面高亮：旗下司機信息與狀態 -->
+        <a href="Drivers.html" class="nav-item active">
             <i class="fas fa-truck" aria-hidden="true"></i> 旗下司機信息與狀態
         </a>
 
@@ -30,11 +78,12 @@
             <i class="fas fa-right-from-bracket" aria-hidden="true"></i> 登出系統
         </a>
     </nav>
+
     <!-- ===================================================
          【右側主要內容區】
          =================================================== -->
     <main class="main-content">
-        
+
         <header class="top-bar">
             <div>
                 <h5 class="m-0 fw-bold">車隊人力與值勤狀態監控 (香港車隊)</h5>
@@ -45,20 +94,23 @@
                 <span class="text-muted">2026-10-13</span>
             </div>
         </header>
+
         <section class="panel">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
                 <h5 class="fw-bold m-0">旗下司機檔案信息與值勤狀態</h5>
-                
-                <div class="d-flex gap-2">
-                    <input type="text" id="driverSearch" class="form-control select-table-inline" 
-                           placeholder="搜尋姓名 / 電話 / 車牌..." 
+
+                <div class="d-flex align-items-center gap-2">
+                    <span id="driverCount" class="driver-count">顯示 4 / 4 名</span>
+                    <input type="text" id="driverSearch" class="form-control driver-search"
+                           placeholder="搜尋姓名 / 電話 / 車牌..."
                            aria-label="搜尋司機信息"
-                           onkeyup="filterDrivers()">
+                           autocomplete="off">
                 </div>
             </div>
+
             <!-- 司機清單表格 -->
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover driver-table">
                     <thead>
                         <tr>
                             <th>司機工號</th>
@@ -73,233 +125,441 @@
                         </tr>
                     </thead>
                     <tbody id="drivers-table-body">
+
                         <!-- 司機 1：運輸中（可終止派送） -->
-                        <tr class="driver-row" data-driver-id="DRV-001">
+                        <tr class="driver-row"
+                            data-driver-id="DRV-001"
+                            data-driver-name="陳志強"
+                            data-order-no="ORD-20261013-001">
                             <td><strong>DRV-001</strong></td>
                             <td><strong>陳志強</strong></td>
                             <td>9811 2233</td>
                             <td>19號 牌 (重型貨車, 8年)</td>
                             <td>TK 8892 (16噸 密斗貨車)</td>
                             <td>10.0 噸</td>
-                            <td><span class="badge bg-primary">運輸中 (在途)</span></td>
-                            <td>ORD-20261013-001</td>
-                            <td class="text-center">
-                                <div class="btn-group btn-group-sm">
-                                    <button type="button" class="btn btn-primary" disabled>運輸中</button>
-                                    <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                            <td class="js-status"><span class="status-badge bg-primary">運輸中 (在途)</span></td>
+                            <td class="js-order">ORD-20261013-001</td>
+                            <td class="js-action text-center">
+                                <div class="lms-btn-group">
+                                    <button type="button" class="btn btn-sm btn-primary" disabled>運輸中</button>
+                                    <button type="button" class="btn btn-sm btn-primary lms-caret"
+                                            data-menu-toggle
+                                            data-driver-id="DRV-001"
+                                            aria-haspopup="menu"
+                                            aria-expanded="false">
                                         <span class="visually-hidden">更多操作</span>
                                     </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        <li>
-                                            <a class="dropdown-item text-danger" href="javascript:void(0)" 
-                                               onclick="openTerminateModal('DRV-001', '陳志強', 'ORD-20261013-001')">
-                                                <i class="fas fa-stop me-2"></i>終止派送
-                                            </a>
-                                        </li>
-                                    </ul>
                                 </div>
                             </td>
                         </tr>
-                        <!-- 司機 2：空閒待命（可派送直接跳轉訂單頁） -->
-                        <tr class="driver-row" data-driver-id="DRV-002">
+
+                        <!-- 司機 2：空閒待命（可派送 -> 跳轉 Orders.html） -->
+                        <tr class="driver-row"
+                            data-driver-id="DRV-002"
+                            data-driver-name="李長勝"
+                            data-order-no="">
                             <td><strong>DRV-002</strong></td>
                             <td><strong>李長勝</strong></td>
                             <td>6244 5566</td>
                             <td>18號 牌 (中型貨車, 5年)</td>
                             <td>UY 3340 (5.5噸 輕型貨車)</td>
                             <td>3.5 噸</td>
-                            <td><span class="badge bg-success">空閒待命 (可派單)</span></td>
-                            <td><span class="text-muted">無承運任務</span></td>
-                            <td class="text-center">
-                                <a href="Orders.html?driver=李長勝 (UY 3340)" class="btn btn-sm btn-success">
-                                    可派送
-                                </a>
+                            <td class="js-status"><span class="status-badge bg-success">空閒待命 (可派單)</span></td>
+                            <td class="js-order"><span class="text-muted">無承運任務</span></td>
+                            <td class="js-action text-center">
+                                <a href="Orders.html?driver=李長勝 (UY 3340)" class="btn btn-sm btn-success">可派送</a>
                             </td>
                         </tr>
-                        <!-- 司機 3：空閒待命（可派送直接跳轉訂單頁） -->
-                        <tr class="driver-row" data-driver-id="DRV-003">
+
+                        <!-- 司機 3：空閒待命（可派送 -> 跳轉 Orders.html） -->
+                        <tr class="driver-row"
+                            data-driver-id="DRV-003"
+                            data-driver-name="張建國"
+                            data-order-no="">
                             <td><strong>DRV-003</strong></td>
                             <td><strong>張建國</strong></td>
                             <td>9788 9900</td>
                             <td>20號 牌 (掛接車輛/拖頭, 12年)</td>
                             <td>VF 7762 (24噸 貨櫃拖頭)</td>
                             <td>24.0 噸</td>
-                            <td><span class="badge bg-success">空閒待命 (可派單)</span></td>
-                            <td><span class="text-muted">無承運任務</span></td>
-                            <td class="text-center">
-                                <a href="Orders.html?driver=張建國 (VF 7762)" class="btn btn-sm btn-success">
-                                    可派送
-                                </a>
+                            <td class="js-status"><span class="status-badge bg-success">空閒待命 (可派單)</span></td>
+                            <td class="js-order"><span class="text-muted">無承運任務</span></td>
+                            <td class="js-action text-center">
+                                <a href="Orders.html?driver=張建國 (VF 7762)" class="btn btn-sm btn-success">可派送</a>
                             </td>
                         </tr>
+
                         <!-- 司機 4：排休中（完全不可操作） -->
-                        <tr class="driver-row" data-driver-id="DRV-004">
+                        <tr class="driver-row"
+                            data-driver-id="DRV-004"
+                            data-driver-name="趙明"
+                            data-order-no="">
                             <td><strong>DRV-004</strong></td>
                             <td><strong>趙明</strong></td>
                             <td>5433 2211</td>
                             <td>18號 牌 (中型貨車, 4年)</td>
                             <td>SL 5512 (9噸 平板吊臂車)</td>
                             <td>6.0 噸</td>
-                            <td><span class="badge bg-secondary">離線 / 排休中</span></td>
-                            <td><span class="text-muted">-</span></td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-outline-secondary disabled" disabled>不可派送</button>
+                            <td class="js-status"><span class="status-badge bg-secondary">離線 / 排休中</span></td>
+                            <td class="js-order"><span class="text-muted">-</span></td>
+                            <td class="js-action text-center">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>不可派送</button>
                             </td>
                         </tr>
+
                     </tbody>
                 </table>
             </div>
         </section>
+
     </main>
+
+    <!-- ===================================================
+         【操作下拉選單】掛在 body 上以固定定位，避免被表格捲動區裁切
+         =================================================== -->
+    <div class="lms-menu" id="driverMenu" role="menu" aria-label="司機操作"></div>
 
     <!-- ===================================================
          【終止派送原因彈窗】
          =================================================== -->
-    <div class="modal fade" id="terminateModal" tabindex="-1" aria-labelledby="terminateModalTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="terminateModalTitle">終止派送 - 原因選擇</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
-                </div>
-                <div class="modal-body">
-                    <!-- 隱藏字段：記錄目標司機與訂單 -->
-                    <input type="hidden" id="targetDriverId">
-                    <input type="hidden" id="targetDriverName">
-                    <input type="hidden" id="targetOrderNo">
+    <div class="lms-modal" id="terminateModal" hidden>
+        <div class="lms-modal-backdrop" data-modal-close></div>
 
-                    <div class="mb-3 text-muted small">
-                        司機：<span id="modalDriverName" class="fw-bold"></span>
-                        <br>
-                        訂單：<span id="modalOrderNo" class="fw-bold"></span>
-                    </div>
+        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terminateModalTitle">
+            <header class="lms-modal-header">
+                <h5 id="terminateModalTitle">終止派送 — 原因選擇</h5>
+                <button type="button" class="lms-modal-close" data-modal-close aria-label="關閉">×</button>
+            </header>
 
-                    <div class="mb-4">
-                        <label class="form-label fw-bold mb-2">請選擇終止原因：</label>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason1" value="車輛途中故障無法行駛" checked>
-                                <label class="form-check-label" for="reason1">車輛途中故障無法行駛</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason2" value="發生交通意外">
-                                <label class="form-check-label" for="reason2">發生交通意外</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason3" value="貨物異常損毀">
-                                <label class="form-check-label" for="reason3">貨物異常損毀</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason4" value="客戶要求中途中止">
-                                <label class="form-check-label" for="reason4">客戶要求中途中止</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason5" value="道路封閉無法送達">
-                                <label class="form-check-label" for="reason5">道路封閉無法送達</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="terminateReason" id="reason6" value="其他原因">
-                                <label class="form-check-label" for="reason6">其他原因</label>
-                            </div>
-                        </div>
+            <div class="lms-modal-body">
+                <!-- 隱藏欄位：記錄目標司機與訂單 -->
+                <input type="hidden" id="targetDriverId">
+                <input type="hidden" id="targetDriverName">
+                <input type="hidden" id="targetOrderNo">
+
+                <div class="lms-modal-info">
+                    <div>
+                        <span>司機</span>
+                        <strong id="modalDriverName">—</strong>
                     </div>
-                    <div class="mb-0">
-                        <label for="terminateRemark" class="form-label fw-bold mb-2">補充備註（選填）：</label>
-                        <textarea class="form-control" id="terminateRemark" rows="3" placeholder="請輸入詳細說明..."></textarea>
+                    <div>
+                        <span>訂單編號</span>
+                        <strong id="modalOrderNo">—</strong>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-danger" id="confirmTerminateBtn">確認終止派送</button>
+
+                <fieldset class="lms-fieldset">
+                    <legend class="form-label">請選擇終止原因：</legend>
+                    <div class="lms-reason-grid" id="reasonGroup">
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="車輛途中故障無法行駛" checked>
+                            <span>車輛途中故障無法行駛</span>
+                        </label>
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="發生交通意外">
+                            <span>發生交通意外</span>
+                        </label>
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="貨物異常損毀">
+                            <span>貨物異常損毀</span>
+                        </label>
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="客戶要求中途中止">
+                            <span>客戶要求中途中止</span>
+                        </label>
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="道路封閉無法送達">
+                            <span>道路封閉無法送達</span>
+                        </label>
+                        <label class="lms-reason">
+                            <input type="radio" name="terminateReason" value="其他原因">
+                            <span>其他原因</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="mb-0">
+                    <label for="terminateRemark" class="form-label">補充備註（選填）：</label>
+                    <textarea class="form-control" id="terminateRemark" rows="3" placeholder="請輸入詳細說明..."></textarea>
                 </div>
             </div>
+
+            <footer class="lms-modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-modal-close>取消</button>
+                <button type="button" class="btn btn-danger" id="confirmTerminateBtn">確認終止派送</button>
+            </footer>
         </div>
     </div>
 
-    <!-- Bootstrap JS 依賴（下拉選單、彈窗必需） -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 提示容器 -->
+    <div class="lms-toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- 頁面業務腳本 -->
+    <!-- ===================================================
+         頁面業務腳本（原生 JS，無需 Bootstrap）
+         =================================================== -->
     <script>
-        // ========== 1. 搜尋功能（防抖優化） ==========
-        let searchTimer = null;
-        function filterDrivers() {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
-                const input = document.getElementById('driverSearch').value.trim().toLowerCase();
-                const rows = document.querySelectorAll('#drivers-table-body .driver-row');
-                rows.forEach(row => {
-                    const rowText = row.innerText.toLowerCase();
-                    row.style.display = rowText.includes(input) ? '' : 'none';
-                });
-            }, 150);
-        }
+        (function () {
+            'use strict';
 
-        // ========== 2. 打開終止派送彈窗 ==========
-        function openTerminateModal(driverId, driverName, orderNo) {
-            const modalEl = document.getElementById('terminateModal');
-            const modal = new bootstrap.Modal(modalEl);
+            var rows = Array.prototype.slice.call(document.querySelectorAll('.driver-row'));
+            var menu = document.getElementById('driverMenu');
+            var modal = document.getElementById('terminateModal');
+            var searchInput = document.getElementById('driverSearch');
+            var countLabel = document.getElementById('driverCount');
+            var reasonGroup = document.getElementById('reasonGroup');
+            var confirmBtn = document.getElementById('confirmTerminateBtn');
 
-            // 填充基礎信息
-            document.getElementById('targetDriverId').value = driverId;
-            document.getElementById('targetDriverName').value = driverName;
-            document.getElementById('targetOrderNo').value = orderNo;
-            document.getElementById('modalDriverName').textContent = driverName;
-            document.getElementById('modalOrderNo').textContent = orderNo;
+            var openMenuButton = null;
+            var lastFocused = null;
 
-            // 重置表單
-            document.querySelector('input[name="terminateReason"]').checked = true;
-            document.getElementById('terminateRemark').value = '';
-
-            modal.show();
-        }
-
-        // ========== 3. 確認提交終止操作 + 實時更新頁面狀態 ==========
-        document.getElementById('confirmTerminateBtn').addEventListener('click', function() {
-            const driverId = document.getElementById('targetDriverId').value;
-            const driverName = document.getElementById('targetDriverName').value;
-            const orderNo = document.getElementById('targetOrderNo').value;
-            const selectedReason = document.querySelector('input[name="terminateReason"]:checked').value;
-            const remark = document.getElementById('terminateRemark').value.trim();
-
-            // ---------- 後續業務邏輯（可對接後端接口） ----------
-            console.log('終止派送操作');
-            console.log('司機工號：', driverId);
-            console.log('司機姓名：', driverName);
-            console.log('訂單編號：', orderNo);
-            console.log('終止原因：', selectedReason);
-            console.log('補充備註：', remark || '無');
-
-            // ========== 核心：實時更新表格狀態 ==========
-            const targetRow = document.querySelector(`.driver-row[data-driver-id="${driverId}"]`);
-            if (targetRow) {
-                // 1. 更新值勤狀態標籤：運輸中 → 暫停運輸（黃色警告樣式）
-                const statusBadge = targetRow.querySelector('.badge');
-                statusBadge.className = 'badge bg-warning text-dark';
-                statusBadge.textContent = '暫停運輸';
-
-                // 2. 更新操作列：替換為禁用態，不可重複終止
-                const actionCell = targetRow.querySelector('td:last-child');
-                actionCell.innerHTML = `
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-warning text-dark" disabled>暫停運輸</button>
-                        <button type="button" class="btn btn-warning dropdown-toggle dropdown-toggle-split text-dark" data-bs-toggle="dropdown" aria-expanded="false" disabled>
-                            <span class="visually-hidden">更多操作</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><span class="dropdown-item-text text-muted">已終止派送</span></li>
-                        </ul>
-                    </div>
-                `;
+            function getRow(driverId) {
+                return document.querySelector('.driver-row[data-driver-id="' + driverId + '"]');
             }
 
-            // 操作成功提示
-            alert(`已終止司機 ${driverName} 的派送\n訂單：${orderNo}\n原因：${selectedReason}`);
+            /* ========== 1. 搜尋（150ms 防抖） ========== */
+            var searchTimer = null;
 
-            // 關閉彈窗
-            const modal = bootstrap.Modal.getInstance(document.getElementById('terminateModal'));
-            modal.hide();
-        });
+            function filterDrivers() {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () {
+                    var keyword = searchInput.value.trim().toLowerCase();
+
+                    rows.forEach(function (row) {
+                        var matched = row.textContent.toLowerCase().indexOf(keyword) !== -1;
+                        row.style.display = matched ? '' : 'none';
+                    });
+
+                    updateCount();
+                }, 150);
+            }
+
+            function updateCount() {
+                var visible = rows.filter(function (row) {
+                    return row.style.display !== 'none';
+                }).length;
+                countLabel.textContent = '顯示 ' + visible + ' / ' + rows.length + ' 名';
+            }
+
+            searchInput.addEventListener('input', filterDrivers);
+
+            // 由訂單頁返回（瀏覽器 bfcache 還原）時清空搜尋條件，
+            // 避免沿用上一次的關鍵字令表格看起來「沒有資料」
+            window.addEventListener('pageshow', function (event) {
+                if (!event.persisted) return;
+                searchInput.value = '';
+                rows.forEach(function (row) { row.style.display = ''; });
+                updateCount();
+            });
+
+            /* ========== 2. 下拉選單 ========== */
+            function closeMenu() {
+                if (!menu.classList.contains('is-open')) return;
+
+                menu.classList.remove('is-open');
+                menu.innerHTML = '';
+
+                if (openMenuButton) {
+                    openMenuButton.setAttribute('aria-expanded', 'false');
+                    openMenuButton = null;
+                }
+            }
+
+            function openMenu(button) {
+                var driverId = button.getAttribute('data-driver-id');
+                var row = getRow(driverId);
+                if (!row) return;
+
+                if (openMenuButton === button) {
+                    closeMenu();
+                    return;
+                }
+
+                closeMenu();
+
+                var orderNo = row.getAttribute('data-order-no');
+
+                menu.innerHTML =
+                    '<a class="lms-menu-item" role="menuitem" href="Orders.html">查看承運訂單</a>' +
+                    '<button type="button" class="lms-menu-item is-danger" role="menuitem" data-action="terminate">終止派送</button>';
+
+                menu.classList.add('is-open');
+                openMenuButton = button;
+                button.setAttribute('aria-expanded', 'true');
+
+                // 定位：貼齊按鈕右下角，並限制在視窗範圍內
+                var rect = button.getBoundingClientRect();
+                var menuWidth = menu.offsetWidth;
+                var menuHeight = menu.offsetHeight;
+                var gap = 6;
+                var margin = 12;
+
+                var left = rect.right - menuWidth;
+                left = Math.max(margin, Math.min(left, window.innerWidth - menuWidth - margin));
+
+                var top = rect.bottom + gap;
+                if (top + menuHeight > window.innerHeight - margin) {
+                    top = Math.max(margin, rect.top - menuHeight - gap);
+                }
+
+                menu.style.left = left + 'px';
+                menu.style.top = top + 'px';
+
+                var firstItem = menu.querySelector('.lms-menu-item');
+                if (firstItem) firstItem.focus();
+            }
+
+            menu.addEventListener('click', function (event) {
+                var action = event.target.closest('[data-action="terminate"]');
+                if (!action || !openMenuButton) return;
+
+                var driverId = openMenuButton.getAttribute('data-driver-id');
+                var row = getRow(driverId);
+
+                closeMenu();
+                openTerminateModal(
+                    driverId,
+                    row.getAttribute('data-driver-name'),
+                    row.getAttribute('data-order-no')
+                );
+            });
+
+            document.addEventListener('click', function (event) {
+                var toggle = event.target.closest('[data-menu-toggle]');
+                if (toggle) {
+                    event.preventDefault();
+                    openMenu(toggle);
+                    return;
+                }
+                if (!event.target.closest('#driverMenu')) {
+                    closeMenu();
+                }
+            });
+
+            window.addEventListener('resize', closeMenu);
+            window.addEventListener('scroll', closeMenu, true);
+
+            /* ========== 3. 終止派送彈窗 ========== */
+            function syncReasonStyles() {
+                Array.prototype.forEach.call(reasonGroup.querySelectorAll('.lms-reason'), function (label) {
+                    var input = label.querySelector('input');
+                    label.classList.toggle('is-checked', input.checked);
+                });
+            }
+
+            function openTerminateModal(driverId, driverName, orderNo) {
+                lastFocused = document.activeElement;
+
+                document.getElementById('targetDriverId').value = driverId;
+                document.getElementById('targetDriverName').value = driverName;
+                document.getElementById('targetOrderNo').value = orderNo;
+                document.getElementById('modalDriverName').textContent = driverName;
+                document.getElementById('modalOrderNo').textContent = orderNo;
+
+                // 重置表單
+                reasonGroup.querySelector('input[name="terminateReason"]').checked = true;
+                document.getElementById('terminateRemark').value = '';
+                syncReasonStyles();
+
+                modal.hidden = false;
+                document.body.classList.add('lms-no-scroll');
+
+                var firstReason = reasonGroup.querySelector('input[name="terminateReason"]');
+                if (firstReason) firstReason.focus();
+            }
+
+            function closeModal() {
+                if (modal.hidden) return;
+
+                modal.hidden = true;
+                document.body.classList.remove('lms-no-scroll');
+
+                if (lastFocused && typeof lastFocused.focus === 'function') {
+                    lastFocused.focus();
+                }
+                lastFocused = null;
+            }
+
+            modal.addEventListener('click', function (event) {
+                if (event.target.closest('[data-modal-close]')) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+
+                if (!modal.hidden) {
+                    closeModal();
+                } else {
+                    closeMenu();
+                }
+            });
+
+            reasonGroup.addEventListener('change', syncReasonStyles);
+
+            /* ========== 4. 確認終止：更新畫面狀態 ========== */
+            confirmBtn.addEventListener('click', function () {
+                var driverId = document.getElementById('targetDriverId').value;
+                var driverName = document.getElementById('targetDriverName').value;
+                var orderNo = document.getElementById('targetOrderNo').value;
+                var reasonInput = document.querySelector('input[name="terminateReason"]:checked');
+                var selectedReason = reasonInput ? reasonInput.value : '';
+                var remark = document.getElementById('terminateRemark').value.trim();
+
+                // ---------- 對接後端接口的位置（此處保留 console 記錄） ----------
+                console.log('[終止派送]', {
+                    司機工號: driverId,
+                    司機姓名: driverName,
+                    訂單編號: orderNo,
+                    終止原因: selectedReason,
+                    補充備註: remark || '無'
+                });
+
+                // ---------- 即時更新表格狀態 ----------
+                var row = getRow(driverId);
+                if (row) {
+                    var statusCell = row.querySelector('.js-status');
+                    statusCell.innerHTML = '<span class="status-badge bg-warning">暫停運輸</span>';
+
+                    var orderCell = row.querySelector('.js-order');
+                    orderCell.innerHTML = '<span class="text-muted">' + orderNo + ' (已終止)</span>';
+
+                    var actionCell = row.querySelector('.js-action');
+                    actionCell.innerHTML =
+                        '<button type="button" class="btn btn-sm btn-outline-secondary" disabled>已終止派送</button>';
+                }
+
+                closeModal();
+
+                showToast(
+                    '已終止派送：' + driverName,
+                    '訂單 ' + orderNo + ' ｜ 原因：' + selectedReason + (remark ? ' ｜ 備註：' + remark : '')
+                );
+            });
+
+            /* ========== 5. 輕量提示 ========== */
+            function showToast(title, message) {
+                var wrap = document.getElementById('toastWrap');
+                var toast = document.createElement('div');
+                toast.className = 'lms-toast';
+                toast.innerHTML =
+                    '<span class="lms-toast-icon" aria-hidden="true">✓</span>' +
+                    '<div><strong></strong><p></p></div>';
+
+                toast.querySelector('strong').textContent = title;
+                toast.querySelector('p').textContent = message;
+                wrap.appendChild(toast);
+
+                setTimeout(function () {
+                    toast.classList.add('is-out');
+                    toast.addEventListener('animationend', function () {
+                        toast.remove();
+                    });
+                }, 3600);
+            }
+
+            updateCount();
+        })();
     </script>
 </body>
 </html>
