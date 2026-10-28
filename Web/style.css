@@ -371,19 +371,23 @@ body:has(.login-card) {
     display: none;
 }
 
-/* 10. 管理後台側邊欄與視圖 */
+/* =====================================================
+   10. 管理後台側邊欄與視圖修復
+   ===================================================== */
 .sidebar {
     position: fixed;
-    z-index: 100;
+    z-index: 1000;
     top: 0;
     bottom: 0;
     left: 0;
     width: 250px;
+    height: 100vh;
     overflow-y: auto;
     padding: 24px 14px;
     color: #fff;
-    background: linear-gradient(180deg, #17366c, #2457a7);
-    box-shadow: 5px 0 20px rgba(25, 48, 87, 0.08);
+    background: #17366c;
+    box-shadow: none;
+    box-sizing: border-box;
 }
 
 .sidebar .brand {
@@ -402,24 +406,24 @@ body:has(.login-card) {
     width: 100%;
     padding: 13px 15px;
     margin-bottom: 6px;
-    border: none;                      /* 去掉原本的左側邊框 */
-    border-radius: 8px;
-    background: transparent;           /* 保持透明底色 */
-    color: rgba(255, 255, 255, 0.7);  /* 未選中時稍淡的白色文字 */
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
     font-size: 14px;
     font-weight: 600;
     text-align: left;
-    text-decoration: none;             /* 防止 a 標籤自帶底線 */
+    text-decoration: none;
     cursor: pointer;
-    transition: color var(--transition);
+    box-sizing: border-box;
+    transition: color var(--transition), background var(--transition);
 }
 
 .sidebar .nav-item:hover,
 .sidebar .nav-item.active {
-    color: #ffffff;                    /* 選中時以純白色文字高亮 */
-    background: transparent;           /* ★ 去掉淺白色背景 */
-    border-left: none;                 /* ★ 去掉橙黃色邊條 */
-    font-weight: 700;                  /* 加粗以區分當前頁面 */
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: 700;
 }
 
 .sidebar .nav-item i {
@@ -427,10 +431,14 @@ body:has(.login-card) {
     text-align: center;
 }
 
+/* ★ 關鍵修復：主內容區強制預留側邊欄寬度，並確保可正確橫向滾動 */
 .main-content {
     min-height: 100vh;
-    margin-left: 250px;
+    margin-left: 250px;       /* 確保不被遮擋 */
     padding: 28px;
+    box-sizing: border-box;
+    width: calc(100% - 250px); /* 限制寬度在剩餘視窗內 */
+    overflow-x: hidden;
 }
 
 .top-bar {
@@ -442,37 +450,38 @@ body:has(.login-card) {
     margin-bottom: 28px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border-radius: 0;
+    box-shadow: none;
 }
 
-.sub-page { display: none; }
-.sub-page.active { display: block; }
-
-/* 11. 圖標模擬 */
-.fas, .fa-solid {
-    display: inline-block;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 1;
+/* 表格容器確保在內容過長時能內部橫向捲動，而不是被側邊欄吃掉 */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
-.fa-truck-fast::before { content: "🚚"; }
-.fa-truck::before      { content: "🚛"; }
-.fa-gauge-high::before { content: "▦"; }
-.fa-file-invoice::before { content: "▤"; }
-.fa-warehouse::before  { content: "▥"; }
-.fa-user-circle::before { content: "●"; }
-.fa-right-from-bracket::before { content: "↪"; }
 
-/* 12. 響應式斷點 */
-@media (max-width: 1000px) {
-    .container { width: calc(100% - 32px); }
-    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sidebar { width: 210px; }
-    .main-content { margin-left: 210px; padding: 20px; }
+.table-responsive table {
+    min-width: 850px; /* ★ 確保表格列不會被擠壓折疊，能完整展示工號、姓名等欄位 */
+}
+
+/* =====================================================
+   12. 響應式斷點優化
+   ===================================================== */
+@media (max-width: 992px) {
+    /* 平板/窄螢幕下微調寬度 */
+    .sidebar {
+        width: 200px;
+    }
+    .main-content {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+        padding: 20px;
+    }
 }
 
 @media (max-width: 768px) {
+    /* 手機直向模式：側邊欄轉為頂部橫向排列 */
     .sidebar {
         position: relative;
         width: 100%;
@@ -487,6 +496,7 @@ body:has(.login-card) {
     }
     .main-content {
         margin-left: 0;
+        width: 100%;
         padding: 16px;
     }
     .top-bar {
@@ -494,9 +504,4 @@ body:has(.login-card) {
         align-items: flex-start;
         gap: 12px;
     }
-}
-
-@media (max-width: 600px) {
-    .row { grid-template-columns: 1fr; }
-    .login-card { padding: 28px 20px; }
 }
