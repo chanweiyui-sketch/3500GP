@@ -8,6 +8,18 @@
     <!-- 全站共用樣式表（沿用原檔，內容未作任何修改） -->
     <link rel="stylesheet" href="style.css">
 
+    <!-- ==========================================================
+         本頁專屬樣式（僅保留頁面級佈局微調）
+         共用元件已統一收錄於 style.css：
+           第 2 區  .visually-hidden 等工具類
+           第 5 區  .btn-warning / .btn-outline-secondary
+           第 7 區  .status-badge 的 success / danger / secondary 配色
+           第 13 區 .lms-btn-group / .lms-caret / .lms-menu
+           第 14 區 .lms-modal（彈窗，本頁終止派送使用）
+           第 15 區 .lms-reason（單選卡片，本頁終止原因使用）
+           第 16 區 keyframes（下拉選單與彈窗動畫）
+         其他頁面可直接套用相同類名，無需重複定義。
+         ========================================================== -->
     <style>
         /* ---------- 工具列：搜尋框與結果計數 ---------- */
         .driver-search {
@@ -291,9 +303,6 @@
         </div>
     </div>
 
-    <!-- 提示容器 -->
-    <div class="lms-toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
-
     <!-- ===================================================
          頁面業務腳本（原生 JS，無需 Bootstrap）
          =================================================== -->
@@ -531,32 +540,15 @@
 
                 closeModal();
 
-                showToast(
-                    '已終止派送：' + driverName,
-                    '訂單 ' + orderNo + ' ｜ 原因：' + selectedReason + (remark ? ' ｜ 備註：' + remark : '')
+                // 結果提示：改用瀏覽器原生 alert（與 Orders 頁的彈窗一致）
+                window.alert(
+                    '已終止派送\n\n' +
+                    '司機：' + driverName + '\n' +
+                    '訂單：' + orderNo + '\n' +
+                    '原因：' + selectedReason +
+                    (remark ? '\n備註：' + remark : '')
                 );
             });
-
-            /* ========== 5. 輕量提示 ========== */
-            function showToast(title, message) {
-                var wrap = document.getElementById('toastWrap');
-                var toast = document.createElement('div');
-                toast.className = 'lms-toast';
-                toast.innerHTML =
-                    '<span class="lms-toast-icon" aria-hidden="true">✓</span>' +
-                    '<div><strong></strong><p></p></div>';
-
-                toast.querySelector('strong').textContent = title;
-                toast.querySelector('p').textContent = message;
-                wrap.appendChild(toast);
-
-                setTimeout(function () {
-                    toast.classList.add('is-out');
-                    toast.addEventListener('animationend', function () {
-                        toast.remove();
-                    });
-                }, 3600);
-            }
 
             updateCount();
         })();
