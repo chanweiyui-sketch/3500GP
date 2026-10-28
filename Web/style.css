@@ -828,60 +828,8 @@ body.lms-no-scroll { overflow: hidden; }
 }
 
 /* =====================================================
-   16. 元件：輕量提示條（Toast）
-   用法：.lms-toast-wrap 容器 + JS 動態插入 .lms-toast
-   ===================================================== */
-.lms-toast-wrap {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 1500;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.lms-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    min-width: 260px;
-    max-width: 360px;
-    padding: 12px 14px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--success);
-    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16);
-    font-size: 13px;
-    animation: lms-toast-in 0.22s ease-out;
-}
-
-.lms-toast-icon {
-    margin-top: 1px;
-    color: var(--success);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.lms-toast strong {
-    display: block;
-    margin-bottom: 2px;
-    font-size: 13px;
-}
-
-.lms-toast p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.lms-toast.is-out {
-    animation: lms-toast-out 0.2s ease-in forwards;
-}
-
-/* =====================================================
-   17. 元素動畫（搭配 13~16 區元件）
+   16. 元素動畫（搭配 13~15 區元件）
+   僅保留頁面實際使用的三組：下拉選單、彈窗遮罩、彈窗本體
    ===================================================== */
 @keyframes lms-pop {
     from { opacity: 0; transform: translateY(-4px); }
@@ -898,21 +846,10 @@ body.lms-no-scroll { overflow: hidden; }
     to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes lms-toast-in {
-    from { opacity: 0; transform: translateX(16px); }
-    to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes lms-toast-out {
-    from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(16px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .lms-menu.is-open,
     .lms-modal-backdrop,
-    .lms-modal-dialog,
-    .lms-toast {
+    .lms-modal-dialog {
         animation: none !important;
     }
 }
