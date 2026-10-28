@@ -117,6 +117,19 @@ button:disabled {
 .text-warning { color: #f0b429; }
 .text-white   { color: #fff; }
 
+/* 無障礙工具類：視覺上隱藏，但仍可被螢幕閱讀器讀取 */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* 3. 卡片與面板元件 */
 .card,
 .panel {
@@ -224,6 +237,29 @@ button:disabled {
     font-size: 12px;
 }
 
+.btn-warning {
+    color: #5c3d00;
+    background: var(--warning);
+    border-color: var(--warning);
+}
+
+.btn-warning:hover {
+    background: #e0a531;
+    border-color: #e0a531;
+}
+
+.btn-outline-secondary {
+    color: #4a5568;
+    background: #fff;
+    border-color: #cdd6e2;
+}
+
+.btn-outline-secondary:hover {
+    color: #fff;
+    background: #718096;
+    border-color: #718096;
+}
+
 /* 6. 表格樣式 */
 table {
     width: 100%;
@@ -281,6 +317,11 @@ table {
 .bg-success { background: var(--success-light); }
 .badge.bg-success { color: #126847; }
 .bg-secondary { background: #e2e8f0; color: #475569; }
+
+/* 補充：.status-badge 搭配 bg-success / bg-danger / bg-secondary 時的文字對比色 */
+.status-badge.bg-success   { color: #126847; }
+.status-badge.bg-danger    { color: #a32b2b; background: #fdecec; }
+.status-badge.bg-secondary { color: #475569; }
 
 /* 8. 儀表板 4 欄網格 */
 .row {
@@ -503,5 +544,375 @@ body:has(.login-card) {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
+    }
+}
+
+/* =====================================================
+   13. 元件：按鈕組與下拉選單
+   用途：表格操作欄的「主動作 + 更多動作」組合按鈕
+   ===================================================== */
+.lms-btn-group {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+}
+
+.lms-btn-group > .btn {
+    border-radius: 0;
+}
+
+.lms-btn-group > .btn:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.lms-btn-group > .btn:last-child {
+    margin-left: -1px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.lms-caret {
+    position: relative;
+    width: 34px;
+    padding: 0;
+    font-size: 0;
+}
+
+/* 下拉箭頭：純 CSS 三角形，不依賴任何圖標字體 */
+.lms-caret::after {
+    content: "";
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid currentColor;
+    transition: transform var(--transition);
+}
+
+.lms-caret[aria-expanded="true"]::after {
+    transform: rotate(180deg);
+}
+
+/* 選單本體：固定定位，掛在 body 下可避免被表格 overflow 裁切 */
+.lms-menu {
+    position: fixed;
+    z-index: 1300;
+    min-width: 184px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    display: none;
+}
+
+.lms-menu.is-open {
+    display: block;
+    animation: lms-pop 0.14s ease-out;
+}
+
+.lms-menu-item {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+}
+
+.lms-menu-item:hover {
+    color: var(--primary-dark);
+    background: var(--primary-light);
+}
+
+.lms-menu-item.is-danger { color: var(--danger); }
+
+.lms-menu-item.is-danger:hover {
+    color: #b33636;
+    background: #fdecec;
+}
+
+/* =====================================================
+   14. 元件：彈窗（Modal）
+   用法：.lms-modal > .lms-modal-backdrop + .lms-modal-dialog
+        .lms-modal 預設 hidden，移除 hidden 即顯示
+   ===================================================== */
+.lms-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.lms-modal[hidden] { display: none; }
+
+.lms-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    animation: lms-fade 0.18s ease-out;
+}
+
+.lms-modal-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 540px;
+    max-height: calc(100vh - 48px);
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 30px 80px rgba(9, 22, 48, 0.35);
+    animation: lms-rise 0.2s ease-out;
+}
+
+.lms-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.lms-modal-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lms-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+    background: #fff;
+    border: 1px solid var(--border);
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.lms-modal-close:hover {
+    color: var(--danger);
+    background: #fff6f5;
+    border-color: #f0b8b8;
+}
+
+.lms-modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+}
+
+.lms-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px;
+    background: #fafbfe;
+    border-top: 1px solid var(--border);
+}
+
+/* 彈窗內的資訊摘要塊（標籤 + 數值） */
+.lms-modal-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    font-size: 13px;
+}
+
+.lms-modal-info span {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lms-modal-info strong {
+    color: var(--text);
+    word-break: break-all;
+}
+
+@media (max-width: 480px) {
+    .lms-modal-info { grid-template-columns: 1fr; }
+}
+
+/* 彈窗開啟時鎖定背景捲動（由 JS 加在 body 上） */
+body.lms-no-scroll { overflow: hidden; }
+
+/* =====================================================
+   15. 元件：單選卡片（Radio Card）
+   用法：.lms-reason-grid > label.lms-reason > input[type=radio] + span
+        JS 於 change 時同步 .is-checked
+   ===================================================== */
+.lms-fieldset {
+    padding: 0;
+    margin: 0 0 18px;
+    border: 0;
+}
+
+.lms-fieldset legend {
+    padding: 0;
+}
+
+.lms-reason-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    .lms-reason-grid { grid-template-columns: 1fr; }
+}
+
+.lms-reason {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    color: #344256;
+    background: #fff;
+    border: 1px solid #d6deea;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+.lms-reason:hover {
+    background: #f7faff;
+    border-color: #b8c9ed;
+}
+
+.lms-reason input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid #b6c2d4;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.lms-reason input:checked {
+    border-color: var(--primary);
+    background: radial-gradient(circle at center, var(--primary) 0, var(--primary) 32%, #fff 34%, #fff 100%);
+}
+
+.lms-reason.is-checked {
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+/* =====================================================
+   16. 元件：輕量提示條（Toast）
+   用法：.lms-toast-wrap 容器 + JS 動態插入 .lms-toast
+   ===================================================== */
+.lms-toast-wrap {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lms-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 260px;
+    max-width: 360px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--success);
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16);
+    font-size: 13px;
+    animation: lms-toast-in 0.22s ease-out;
+}
+
+.lms-toast-icon {
+    margin-top: 1px;
+    color: var(--success);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.lms-toast strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+}
+
+.lms-toast p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.lms-toast.is-out {
+    animation: lms-toast-out 0.2s ease-in forwards;
+}
+
+/* =====================================================
+   17. 元素動畫（搭配 13~16 區元件）
+   ===================================================== */
+@keyframes lms-pop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lms-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes lms-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lms-toast-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes lms-toast-out {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lms-menu.is-open,
+    .lms-modal-backdrop,
+    .lms-modal-dialog,
+    .lms-toast {
+        animation: none !important;
     }
 }
