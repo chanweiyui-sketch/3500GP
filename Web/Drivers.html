@@ -1,27 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>旗下司機信息與狀態 - 速達物流 (香港) 管理系統</title>
-
-    <!-- 全站共用樣式表（沿用原檔，內容未作任何修改） -->
+    <title>Drivers & Fleet Status - Suda Logistics (Hong Kong) Management System</title>
     <link rel="stylesheet" href="style.css">
 
-    <!-- ==========================================================
-         本頁專屬樣式（僅保留頁面級佈局微調）
-         共用元件已統一收錄於 style.css：
-           第 2 區  .visually-hidden 等工具類
-           第 5 區  .btn-warning / .btn-outline-secondary
-           第 7 區  .status-badge 的 success / danger / secondary 配色
-           第 13 區 .lms-btn-group / .lms-caret / .lms-menu
-           第 14 區 .lms-modal（彈窗，本頁終止派送使用）
-           第 15 區 .lms-reason（單選卡片，本頁終止原因使用）
-           第 16 區 keyframes（下拉選單與彈窗動畫）
-         其他頁面可直接套用相同類名，無需重複定義。
-         ========================================================== -->
     <style>
-        /* ---------- 工具列：搜尋框與結果計數 ---------- */
+        /* ---------- 工具列：搜尋框與結果計數 / Toolbar: Search box & result count ---------- */
         .driver-search {
             width: 260px;
             min-height: 36px;
@@ -39,11 +25,6 @@
         @media (max-width: 576px) {
             .driver-search { width: 100%; }
         }
-
-        /* ---------- 表格：9 欄資料的列寬優化 ----------
-           style.css 的 .table-responsive table 只給 850px 最小寬度，
-           9 欄在 1086px 可用寬度下會把「DRV-001」「可派送」擠成兩行，
-           故本頁把短欄位設為不換行、並收窄儲存格內距。 */
         .driver-table {
             min-width: 1040px;
             font-size: 13.5px;
@@ -71,151 +52,150 @@
 
     <!-- ===================================================
          【左側導覽列】頁面跳轉連結
+         [Left Sidebar] Page Navigation Links
          =================================================== -->
-    <nav class="sidebar" aria-label="系統導覽列">
-        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> 物流運營管理中心</div>
+    <nav class="sidebar" aria-label="System Navigation">
+        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> System Operations Center</div>
 
         <a href="Dashboard.html" class="nav-item">
-            <i class="fas fa-gauge-high" aria-hidden="true"></i> 運營數據總覽
+            <i class="fas fa-gauge-high" aria-hidden="true"></i> Operations Overview
         </a>
         <a href="Orders.html" class="nav-item">
-            <i class="fas fa-file-invoice" aria-hidden="true"></i> 訂單信息與狀態
+            <i class="fas fa-file-invoice" aria-hidden="true"></i> Orders & Status
         </a>
-        <!-- 當前頁面高亮：旗下司機信息與狀態 -->
+        <!-- 當前頁面高亮：旗下司機信息與狀態 / Current page active: Drivers & Fleet Status -->
         <a href="Drivers.html" class="nav-item active">
-            <i class="fas fa-truck" aria-hidden="true"></i> 旗下司機信息與狀態
+            <i class="fas fa-truck" aria-hidden="true"></i> Drivers & Fleet Status
         </a>
 
         <a href="HomePage.html" class="nav-item text-warning mt-4">
-            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> 登出系統
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Log Out
         </a>
     </nav>
 
     <!-- ===================================================
          【右側主要內容區】
+         [Right Main Content Area]
          =================================================== -->
     <main class="main-content">
 
         <header class="top-bar">
             <div>
-                <h5 class="m-0 fw-bold">車隊人力與值勤狀態監控 (香港車隊)</h5>
-                <small class="text-muted">司機出勤名冊 ｜ 運輸署駕照與車牌綁定 ｜ 空閒運力即時排班</small>
+                <h5 class="m-0 fw-bold">Fleet Duty Status Monitoring</h5>
             </div>
             <div class="d-flex align-items-center">
-                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> 調度主管 (Admin)</span>
+                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> Dispatch Supervisor (Admin)</span>
                 <span class="text-muted">2026-10-13</span>
             </div>
         </header>
 
         <section class="panel">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-                <h5 class="fw-bold m-0">旗下司機檔案信息與值勤狀態</h5>
-
+                <h5 class="fw-bold m-0">Driver Profiles & Duty Status</h5>
                 <div class="d-flex align-items-center gap-2">
-                    <span id="driverCount" class="driver-count">顯示 4 / 4 名</span>
                     <input type="text" id="driverSearch" class="form-control driver-search"
-                           placeholder="搜尋姓名 / 電話 / 車牌..."
-                           aria-label="搜尋司機信息"
+                           placeholder="Search name / phone / vehicle plate..."
+                           aria-label="Search driver information"
                            autocomplete="off">
                 </div>
             </div>
 
-            <!-- 司機清單表格 -->
+            <!-- 司機清單表格 / Drivers Table -->
             <div class="table-responsive">
                 <table class="table table-hover driver-table">
                     <thead>
                         <tr>
-                            <th>司機工號</th>
-                            <th>姓名</th>
-                            <th>聯絡電話</th>
-                            <th>駕駛執照 / 駕齡</th>
-                            <th>綁定車輛 / 車型</th>
-                            <th>車輛核載</th>
-                            <th>當前值勤狀態</th>
-                            <th>當前承運訂單</th>
-                            <th class="text-center">操作</th>
+                            <th>Driver ID</th>
+                            <th>Name</th>
+                            <th>Phone Number</th>
+                            <th>Driving License / Experience</th>
+                            <th>Assigned Vehicle / Type</th>
+                            <th>Payload Capacity</th>
+                            <th>Current Duty Status</th>
+                            <th>Current Assigned Order</th>
+                            <th class="text-center">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="drivers-table-body">
 
-                        <!-- 司機 1：運輸中（可終止派送） -->
+                        <!-- 司機 1：運輸中（可終止派送） / Driver 1: In Transit (Terminate delivery available) -->
                         <tr class="driver-row"
                             data-driver-id="DRV-001"
-                            data-driver-name="陳志強"
+                            data-driver-name="Chen Zhiqiang"
                             data-order-no="ORD-20261013-001">
                             <td><strong>DRV-001</strong></td>
-                            <td><strong>陳志強</strong></td>
+                            <td><strong>Chen Zhiqiang</strong></td>
                             <td>9811 2233</td>
-                            <td>19號 牌 (重型貨車, 8年)</td>
-                            <td>TK 8892 (16噸 密斗貨車)</td>
-                            <td>10.0 噸</td>
-                            <td class="js-status"><span class="status-badge bg-primary">運輸中 (在途)</span></td>
+                            <td>Class 19 (Heavy Goods Vehicle, 8 yrs)</td>
+                            <td>TK 8892 (16-ton Box Truck)</td>
+                            <td>10.0 tons</td>
+                            <td class="js-status">In Transit (En Route)</td>
                             <td class="js-order">ORD-20261013-001</td>
                             <td class="js-action text-center">
                                 <div class="lms-btn-group">
-                                    <button type="button" class="btn btn-sm btn-primary" disabled>運輸中</button>
+                                    <button type="button" class="btn btn-sm btn-primary">In Transit</button>
                                     <button type="button" class="btn btn-sm btn-primary lms-caret"
                                             data-menu-toggle
                                             data-driver-id="DRV-001"
                                             aria-haspopup="menu"
                                             aria-expanded="false">
-                                        <span class="visually-hidden">更多操作</span>
+                                        <span class="visually-hidden">More actions</span>
                                     </button>
                                 </div>
                             </td>
                         </tr>
 
-                        <!-- 司機 2：空閒待命（可派送 -> 跳轉 Orders.html） -->
+                        <!-- 司機 2：空閒待命（可派送 -> 跳轉 Orders.html） / Driver 2: Available/Standby (Can dispatch -> Redirect to Orders.html) -->
                         <tr class="driver-row"
                             data-driver-id="DRV-002"
-                            data-driver-name="李長勝"
+                            data-driver-name="Li Changsheng"
                             data-order-no="">
                             <td><strong>DRV-002</strong></td>
-                            <td><strong>李長勝</strong></td>
+                            <td><strong>Li Changsheng</strong></td>
                             <td>6244 5566</td>
-                            <td>18號 牌 (中型貨車, 5年)</td>
-                            <td>UY 3340 (5.5噸 輕型貨車)</td>
-                            <td>3.5 噸</td>
-                            <td class="js-status"><span class="status-badge bg-success">空閒待命 (可派單)</span></td>
-                            <td class="js-order"><span class="text-muted">無承運任務</span></td>
+                            <td>Class 18 (Medium Goods Vehicle, 5 yrs)</td>
+                            <td>UY 3340 (5.5-ton Light Goods Vehicle)</td>
+                            <td>3.5 tons</td>
+                            <td class="js-status">Available / Standby (Assignable)</td>
+                            <td class="js-order"><span class="text-muted">No Active Order</span></td>
                             <td class="js-action text-center">
-                                <a href="Orders.html?driver=李長勝 (UY 3340)" class="btn btn-sm btn-success">可派送</a>
+                                <a href="Orders.html?driver=Li Changsheng (UY 3340)" class="btn btn-sm btn-success">Dispatch</a>
                             </td>
                         </tr>
 
-                        <!-- 司機 3：空閒待命（可派送 -> 跳轉 Orders.html） -->
+                        <!-- 司機 3：空閒待命（可派送 -> 跳轉 Orders.html） / Driver 3: Available/Standby (Can dispatch -> Redirect to Orders.html) -->
                         <tr class="driver-row"
                             data-driver-id="DRV-003"
-                            data-driver-name="張建國"
+                            data-driver-name="Zhang Jianguo"
                             data-order-no="">
                             <td><strong>DRV-003</strong></td>
-                            <td><strong>張建國</strong></td>
+                            <td><strong>Zhang Jianguo</strong></td>
                             <td>9788 9900</td>
-                            <td>20號 牌 (掛接車輛/拖頭, 12年)</td>
-                            <td>VF 7762 (24噸 貨櫃拖頭)</td>
-                            <td>24.0 噸</td>
-                            <td class="js-status"><span class="status-badge bg-success">空閒待命 (可派單)</span></td>
-                            <td class="js-order"><span class="text-muted">無承運任務</span></td>
+                            <td>Class 20 (Articulated Vehicle / Tractor Unit, 12 yrs)</td>
+                            <td>VF 7762 (24-ton Container Tractor)</td>
+                            <td>24.0 tons</td>
+                            <td class="js-status">Available / Standby (Assignable)</td>
+                            <td class="js-order"><span class="text-muted">No Active Order</span></td>
                             <td class="js-action text-center">
-                                <a href="Orders.html?driver=張建國 (VF 7762)" class="btn btn-sm btn-success">可派送</a>
+                                <a href="Orders.html?driver=Zhang Jianguo (VF 7762)" class="btn btn-sm btn-success">Dispatch</a>
                             </td>
                         </tr>
 
-                        <!-- 司機 4：排休中（完全不可操作） -->
+                        <!-- 司機 4：排休中（完全不可操作） / Driver 4: Scheduled Off (Non-operational) -->
                         <tr class="driver-row"
                             data-driver-id="DRV-004"
-                            data-driver-name="趙明"
+                            data-driver-name="Zhao Ming"
                             data-order-no="">
                             <td><strong>DRV-004</strong></td>
-                            <td><strong>趙明</strong></td>
+                            <td><strong>Zhao Ming</strong></td>
                             <td>5433 2211</td>
-                            <td>18號 牌 (中型貨車, 4年)</td>
-                            <td>SL 5512 (9噸 平板吊臂車)</td>
-                            <td>6.0 噸</td>
-                            <td class="js-status"><span class="status-badge bg-secondary">離線 / 排休中</span></td>
+                            <td>Class 18 (Medium Goods Vehicle, 4 yrs)</td>
+                            <td>SL 5512 (9-ton Flatbed Crane Truck)</td>
+                            <td>6.0 tons</td>
+                            <td class="js-status">Offline / Scheduled Off</td>
                             <td class="js-order"><span class="text-muted">-</span></td>
                             <td class="js-action text-center">
-                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>不可派送</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Unavailable</button>
                             </td>
                         </tr>
 
@@ -228,83 +208,86 @@
 
     <!-- ===================================================
          【操作下拉選單】掛在 body 上以固定定位，避免被表格捲動區裁切
+         [Action Dropdown Menu] Attached to body to prevent clipping
          =================================================== -->
-    <div class="lms-menu" id="driverMenu" role="menu" aria-label="司機操作"></div>
+    <div class="lms-menu" id="driverMenu" role="menu" aria-label="Driver Actions"></div>
 
     <!-- ===================================================
          【終止派送原因彈窗】
+         [Terminate Delivery Modal]
          =================================================== -->
     <div class="lms-modal" id="terminateModal" hidden>
         <div class="lms-modal-backdrop" data-modal-close></div>
 
         <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terminateModalTitle">
             <header class="lms-modal-header">
-                <h5 id="terminateModalTitle">終止派送 — 原因選擇</h5>
-                <button type="button" class="lms-modal-close" data-modal-close aria-label="關閉">×</button>
+                <h5 id="terminateModalTitle">Terminate Delivery — Reason Selection</h5>
+                <button type="button" class="lms-modal-close" data-modal-close aria-label="Close">×</button>
             </header>
 
             <div class="lms-modal-body">
-                <!-- 隱藏欄位：記錄目標司機與訂單 -->
+                <!-- 隱藏欄位：記錄目標司機與訂單 / Hidden fields: Store target driver and order -->
                 <input type="hidden" id="targetDriverId">
                 <input type="hidden" id="targetDriverName">
                 <input type="hidden" id="targetOrderNo">
 
                 <div class="lms-modal-info">
                     <div>
-                        <span>司機</span>
+                        <span>Driver</span>
                         <strong id="modalDriverName">—</strong>
                     </div>
                     <div>
-                        <span>訂單編號</span>
+                        <span>Order No.</span>
                         <strong id="modalOrderNo">—</strong>
                     </div>
                 </div>
 
                 <fieldset class="lms-fieldset">
-                    <legend class="form-label">請選擇終止原因：</legend>
+                    <legend class="form-label">Please select a reason for termination:</legend>
                     <div class="lms-reason-grid" id="reasonGroup">
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="車輛途中故障無法行駛" checked>
-                            <span>車輛途中故障無法行駛</span>
+                            <input type="radio" name="terminateReason" value="Vehicle breakdown en route" checked>
+                            <span>Vehicle breakdown en route</span>
                         </label>
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="發生交通意外">
-                            <span>發生交通意外</span>
+                            <input type="radio" name="terminateReason" value="Traffic accident">
+                            <span>Traffic accident</span>
                         </label>
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="貨物異常損毀">
-                            <span>貨物異常損毀</span>
+                            <input type="radio" name="terminateReason" value="Abnormal cargo damage">
+                            <span>Abnormal cargo damage</span>
                         </label>
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="客戶要求中途中止">
-                            <span>客戶要求中途中止</span>
+                            <input type="radio" name="terminateReason" value="Customer requested cancellation en route">
+                            <span>Customer requested cancellation en route</span>
                         </label>
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="道路封閉無法送達">
-                            <span>道路封閉無法送達</span>
+                            <input type="radio" name="terminateReason" value="Road closure, delivery unreachable">
+                            <span>Road closure, delivery unreachable</span>
                         </label>
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="其他原因">
-                            <span>其他原因</span>
+                            <input type="radio" name="terminateReason" value="Other reason">
+                            <span>Other reason</span>
                         </label>
                     </div>
                 </fieldset>
 
                 <div class="mb-0">
-                    <label for="terminateRemark" class="form-label">補充備註（選填）：</label>
-                    <textarea class="form-control" id="terminateRemark" rows="3" placeholder="請輸入詳細說明..."></textarea>
+                    <label for="terminateRemark" class="form-label">Additional Notes (Optional):</label>
+                    <textarea class="form-control" id="terminateRemark" rows="3" placeholder="Please enter detailed explanation..."></textarea>
                 </div>
             </div>
 
             <footer class="lms-modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-modal-close>取消</button>
-                <button type="button" class="btn btn-danger" id="confirmTerminateBtn">確認終止派送</button>
+                <button type="button" class="btn btn-outline-secondary" data-modal-close>Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmTerminateBtn">Confirm Termination</button>
             </footer>
         </div>
     </div>
 
     <!-- ===================================================
          頁面業務腳本（原生 JS，無需 Bootstrap）
+         Page scripts (Vanilla JS, no Bootstrap required)
          =================================================== -->
     <script>
         (function () {
@@ -325,7 +308,7 @@
                 return document.querySelector('.driver-row[data-driver-id="' + driverId + '"]');
             }
 
-            /* ========== 1. 搜尋（150ms 防抖） ========== */
+            /* ========== 1. 搜尋（150ms 防抖） / Search (150ms debounce) ========== */
             var searchTimer = null;
 
             function filterDrivers() {
@@ -346,13 +329,14 @@
                 var visible = rows.filter(function (row) {
                     return row.style.display !== 'none';
                 }).length;
-                countLabel.textContent = '顯示 ' + visible + ' / ' + rows.length + ' 名';
+                countLabel.textContent = 'Showing ' + visible + ' / ' + rows.length + ' drivers';
             }
 
             searchInput.addEventListener('input', filterDrivers);
 
             // 由訂單頁返回（瀏覽器 bfcache 還原）時清空搜尋條件，
             // 避免沿用上一次的關鍵字令表格看起來「沒有資料」
+            // Clear search filters when returning from Orders page (browser bfcache restore)
             window.addEventListener('pageshow', function (event) {
                 if (!event.persisted) return;
                 searchInput.value = '';
@@ -360,7 +344,7 @@
                 updateCount();
             });
 
-            /* ========== 2. 下拉選單 ========== */
+            /* ========== 2. 下拉選單 / Dropdown Menu ========== */
             function closeMenu() {
                 if (!menu.classList.contains('is-open')) return;
 
@@ -388,14 +372,15 @@
                 var orderNo = row.getAttribute('data-order-no');
 
                 menu.innerHTML =
-                    '<a class="lms-menu-item" role="menuitem" href="Orders.html">查看承運訂單</a>' +
-                    '<button type="button" class="lms-menu-item is-danger" role="menuitem" data-action="terminate">終止派送</button>';
+                    '<a class="lms-menu-item" role="menuitem" href="Orders.html">View Assigned Order</a>' +
+                    '<button type="button" class="lms-menu-item is-danger" role="menuitem" data-action="terminate">Terminate Delivery</button>';
 
                 menu.classList.add('is-open');
                 openMenuButton = button;
                 button.setAttribute('aria-expanded', 'true');
 
                 // 定位：貼齊按鈕右下角，並限制在視窗範圍內
+                // Positioning: Align to button bottom-right and constrain within viewport
                 var rect = button.getBoundingClientRect();
                 var menuWidth = menu.offsetWidth;
                 var menuHeight = menu.offsetHeight;
@@ -447,7 +432,7 @@
             window.addEventListener('resize', closeMenu);
             window.addEventListener('scroll', closeMenu, true);
 
-            /* ========== 3. 終止派送彈窗 ========== */
+            /* ========== 3. 終止派送彈窗 / Terminate Delivery Modal ========== */
             function syncReasonStyles() {
                 Array.prototype.forEach.call(reasonGroup.querySelectorAll('.lms-reason'), function (label) {
                     var input = label.querySelector('input');
@@ -464,7 +449,7 @@
                 document.getElementById('modalDriverName').textContent = driverName;
                 document.getElementById('modalOrderNo').textContent = orderNo;
 
-                // 重置表單
+                // 重置表單 / Reset form
                 reasonGroup.querySelector('input[name="terminateReason"]').checked = true;
                 document.getElementById('terminateRemark').value = '';
                 syncReasonStyles();
@@ -506,7 +491,7 @@
 
             reasonGroup.addEventListener('change', syncReasonStyles);
 
-            /* ========== 4. 確認終止：更新畫面狀態 ========== */
+            /* ========== 4. 確認終止：更新畫面狀態 / Confirm Termination: Update UI State ========== */
             confirmBtn.addEventListener('click', function () {
                 var driverId = document.getElementById('targetDriverId').value;
                 var driverName = document.getElementById('targetDriverName').value;
@@ -516,37 +501,37 @@
                 var remark = document.getElementById('terminateRemark').value.trim();
 
                 // ---------- 對接後端接口的位置（此處保留 console 記錄） ----------
-                console.log('[終止派送]', {
-                    司機工號: driverId,
-                    司機姓名: driverName,
-                    訂單編號: orderNo,
-                    終止原因: selectedReason,
-                    補充備註: remark || '無'
+                console.log('[Terminate Delivery]', {
+                    driverId: driverId,
+                    driverName: driverName,
+                    orderNo: orderNo,
+                    reason: selectedReason,
+                    notes: remark || 'None'
                 });
 
-                // ---------- 即時更新表格狀態 ----------
+                // ---------- 即時更新表格狀態 / Real-time table update ----------
                 var row = getRow(driverId);
                 if (row) {
                     var statusCell = row.querySelector('.js-status');
-                    statusCell.innerHTML = '<span class="status-badge bg-warning">暫停運輸</span>';
+                    statusCell.innerHTML = 'Suspended</span>';
 
                     var orderCell = row.querySelector('.js-order');
-                    orderCell.innerHTML = '<span class="text-muted">' + orderNo + ' (已終止)</span>';
+                    orderCell.innerHTML = '<span class="text-muted">' + orderNo + ' (Terminated)</span>';
 
                     var actionCell = row.querySelector('.js-action');
                     actionCell.innerHTML =
-                        '<button type="button" class="btn btn-sm btn-outline-secondary" disabled>已終止派送</button>';
+                        '<button type="button" class="btn btn-sm btn-outline-secondary" disabled>Delivery Terminated</button>';
                 }
 
                 closeModal();
 
-                // 結果提示：改用瀏覽器原生 alert（與 Orders 頁的彈窗一致）
+                // 結果提示：改用瀏覽器原生 alert / Result alert
                 window.alert(
-                    '已終止派送\n\n' +
-                    '司機：' + driverName + '\n' +
-                    '訂單：' + orderNo + '\n' +
-                    '原因：' + selectedReason +
-                    (remark ? '\n備註：' + remark : '')
+                    'Delivery Terminated\n\n' +
+                    'Driver: ' + driverName + '\n' +
+                    'Order: ' + orderNo + '\n' +
+                    'Reason: ' + selectedReason +
+                    (remark ? '\nNotes: ' + remark : '')
                 );
             });
 

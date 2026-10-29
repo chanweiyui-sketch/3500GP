@@ -173,7 +173,7 @@ button:disabled {
     color: var(--text);
     background: #fff;
     border: 1px solid #d6deea;
-    border-radius: 8px;
+    border-radius: 0;
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -205,7 +205,7 @@ button:disabled {
     min-height: 40px;
     padding: 9px 16px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 14px;
     font-weight: 700;
     line-height: 1.4;
@@ -215,7 +215,7 @@ button:disabled {
 }
 
 .btn:hover {
-    transform: translateY(-1px);
+    transform: none;
 }
 
 .btn-primary   { color: #fff; background: var(--primary); border-color: var(--primary); }
@@ -562,14 +562,14 @@ body:has(.login-card) {
 }
 
 .lms-btn-group > .btn:first-child {
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 .lms-btn-group > .btn:last-child {
     margin-left: -1px;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 .lms-caret {
