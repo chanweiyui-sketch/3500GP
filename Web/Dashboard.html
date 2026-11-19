@@ -1,94 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Logistics Management System</title>
-    <!-- Global Shared Stylesheet -->
+
+    <title>Logistics Management System - Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Dashboard Statistics */
+
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-status {
+            font-size: 13px;
+            margin-top: 15px;
+            color: #6c757d;
+        }
+
+        .dashboard-status.error {
+            color: #dc3545;
+        }
+
+        .dashboard-status.success {
+            color: #198754;
+        }
+
+        .briefing-item {
+            line-height: 1.8;
+        }
+    </style>
 </head>
+
 <body>
 
-    <!-- ===================================================
-         [Left Sidebar] Page Navigation Links
-         =================================================== -->
+    <!-- ========================================
+         LEFT SIDEBAR
+    ========================================= -->
+
     <nav class="sidebar" aria-label="System Navigation">
-        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i>  System Operations Center</div>
-        
-        <!-- Active Page: Operations Data Overview -->
+
+        <div class="brand">
+            System Operations Center
+        </div>
+
         <a href="Dashboard.html" class="nav-item active">
-            <i class="fas fa-gauge-high" aria-hidden="true"></i> Operations Overview
+            Operations Overview
         </a>
+
         <a href="Orders.html" class="nav-item">
-            <i class="fas fa-file-invoice" aria-hidden="true"></i> Orders & Status
+            Orders & Status
         </a>
+
         <a href="Drivers.html" class="nav-item">
-            <i class="fas fa-truck" aria-hidden="true"></i> Drivers & Fleet Status
+            Drivers & Fleet Status
         </a>
 
         <a href="HomePage.html" class="nav-item text-warning mt-4">
-            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Log Out
+            Log Out
         </a>
+
     </nav>
 
-    <!-- ===================================================
-         [Right Main Content Area]
-         =================================================== -->
+
+    <!-- ========================================
+         MAIN CONTENT
+    ========================================= -->
+
     <main class="main-content">
-        
-        <!-- Top Info Bar -->
+
+        <!-- TOP BAR -->
+
         <header class="top-bar">
+
             <div>
-                <h5 class="m-0 fw-bold">Operations Data Overview</h5>
+                <h5 class="m-0 fw-bold">
+                    Operations Data Overview
+                </h5>
             </div>
+
             <div class="d-flex align-items-center">
-                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> Dispatch Supervisor (Admin)</span>
-                <span class="text-muted">2026-10-13</span>
+
+                <span class="me-3">
+                    <i class="fas fa-user-circle" aria-hidden="true"></i>
+                    Dispatch Supervisor (Admin)
+                </span>
+
+                <span class="text-muted" id="currentDate">
+                    Loading...
+                </span>
+
             </div>
+
         </header>
 
-        <!-- 5-Column Statistics Cards -->
+
+        <!-- ========================================
+             STATISTICS CARDS
+        ========================================= -->
+
         <section class="row-5">
+
+            <!-- Total Orders -->
+
             <div class="panel text-center">
-                <h3>142</h3>
-                <p class="text-muted m-0">Total Cumulative Orders</p>
+
+                <h3 id="totalOrders" class="stats-value">
+                    0
+                </h3>
+
+                <p class="text-muted m-0">
+                    Total Cumulative Orders
+                </p>
+
             </div>
+
+
+            <!-- Pending Orders -->
+
             <div class="panel text-center">
-                <h3 class="text-warning">21</h3>
-                <p class="text-muted m-0">Pending Orders</p>
+
+                <h3 id="pendingOrders" class="stats-value text-warning">
+                    0
+                </h3>
+
+                <p class="text-muted m-0">
+                    Pending Orders
+                </p>
+
             </div>
+
+
+            <!-- Active Orders -->
+
             <div class="panel text-center">
-                <h3 class="text-primary">18</h3>
-                <p class="text-muted m-0">In-Transit Orders</p>
+
+                <h3 id="inTransitOrders" class="stats-value text-primary">
+                    0
+                </h3>
+
+                <p class="text-muted m-0">
+                    Active / Assigned Orders
+                </p>
+
             </div>
+
+
+            <!-- On-Duty Drivers -->
+
             <div class="panel text-center">
-                <h3 class="text-success">5</h3>
-                <p class="text-muted m-0">On-Duty Drivers</p>
+
+                <h3 id="onDutyDrivers" class="stats-value text-success">
+                    0
+                </h3>
+
+                <p class="text-muted m-0">
+                    On-Duty Drivers
+                </p>
+
             </div>
+
+
+            <!-- Available Drivers -->
+
             <div class="panel text-center">
-                <h3>2</h3>
-                <p class="text-muted m-0">Available / Standby Drivers</p>
+
+                <h3 id="availableDrivers" class="stats-value">
+                    0
+                </h3>
+
+                <p class="text-muted m-0">
+                    Available / Standby Drivers
+                </p>
+
             </div>
+
         </section>
 
-        <!-- Real-Time Operations Summary Card -->
+
+        <!-- ========================================
+             OPERATIONS BRIEFING
+        ========================================= -->
+
         <section class="card shadow-sm p-4">
-            <h5 class="fw-bold mb-3">Real-Time Logistics Operations Briefing</h5>
-            
-            <p class="mb-2">
-                <strong>Order Status Monitoring:</strong> <strong>121 deliveries</strong> completed and signed today; <strong>35 orders</strong> scheduled/pending pickup (currently <strong>3 newly submitted orders</strong> have not yet been assigned to a driver; please proceed to "Orders & Status" for dispatch).
+
+            <h5 class="fw-bold mb-3">
+                Real-Time Logistics Operations Briefing
+            </h5>
+
+            <p class="mb-2 briefing-item" id="orderBriefing">
+                Loading order statistics...
             </p>
-            
-            <p class="mb-2">
-                <strong>Driver Capacity Monitoring:</strong> 8 drivers scheduled today, <strong>7 present</strong> (5 actively en route, 2 on standby), and <strong>1 absent</strong> (Zhao Ming - personal leave). Fleet driver <strong>Chen Zhiqiang (粤B·88921)</strong> is currently fulfilling order ORD-20261013-001, estimated to arrive in Dongguan in 40 minutes.
+
+            <p class="mb-2 briefing-item" id="driverBriefing">
+                Loading driver statistics...
             </p>
-            
-            <p class="m-0">
-                <strong>Fleet Safety Alert:</strong> Driver <strong>Zhao Ming (DRV-004)</strong> has reached 3.5 hours of continuous driving today; system advises scheduling a rest break or transfer.
+
+            <p class="m-0 briefing-item" id="fleetBriefing">
+                Loading fleet information...
             </p>
+
+            <p class="dashboard-status" id="updateStatus">
+                Connecting to database...
+            </p>
+
         </section>
 
     </main>
 
+
+    <!-- ========================================
+         DASHBOARD JAVASCRIPT
+    ========================================= -->
+
+    <script>
+
+        // ========================================
+        // UPDATE CURRENT DATE
+        // ========================================
+
+        function updateCurrentDate() {
+
+            const today = new Date();
+
+            const year = today.getFullYear();
+
+            const month = String(
+                today.getMonth() + 1
+            ).padStart(2, '0');
+
+            const day = String(
+                today.getDate()
+            ).padStart(2, '0');
+
+            document.getElementById('currentDate').textContent =
+                `${year}-${month}-${day}`;
+
+        }
+
+
+        // ========================================
+        // LOAD DASHBOARD STATISTICS
+        // ========================================
+
+        async function loadDashboardStats() {
+
+            const updateStatus =
+                document.getElementById('updateStatus');
+
+            try {
+
+                const response = await fetch(
+                    '/api/dashboard/stats',
+                    {
+                        method: 'GET',
+                        cache: 'no-store'
+                    }
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        'HTTP Error: ' + response.status
+                    );
+
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+
+                    throw new Error(
+                        data.message || 'Unable to load statistics'
+                    );
+
+                }
+
+
+                // ========================================
+                // ORDER STATISTICS
+                // ========================================
+
+                document.getElementById('totalOrders').textContent =
+                    data.orders.total;
+
+                document.getElementById('pendingOrders').textContent =
+                    data.orders.pending;
+
+                document.getElementById('inTransitOrders').textContent =
+                    data.orders.active;
+
+
+                // ========================================
+                // DRIVER STATISTICS
+                // ========================================
+
+                document.getElementById('onDutyDrivers').textContent =
+                    data.drivers.onDuty;
+
+                document.getElementById('availableDrivers').textContent =
+                    data.drivers.standby;
+
+
+                // ========================================
+                // DYNAMIC ORDER BRIEFING
+                // ========================================
+
+                document.getElementById('orderBriefing').innerHTML =
+
+                    `<strong>Order Status Monitoring:</strong>
+                    The system currently records
+                    <strong>${data.orders.total}</strong> total orders.
+                    There are
+                    <strong>${data.orders.pending}</strong> pending orders
+                    awaiting driver assignment and
+                    <strong>${data.orders.active}</strong> active / assigned orders.`;
+
+
+                // ========================================
+                // DYNAMIC DRIVER BRIEFING
+                // ========================================
+
+                document.getElementById('driverBriefing').innerHTML =
+
+                    `<strong>Driver Capacity Monitoring:</strong>
+                    There are
+                    <strong>${data.drivers.total}</strong> registered drivers.
+                    <strong>${data.drivers.onDuty}</strong> drivers are currently
+                    on duty, while
+                    <strong>${data.drivers.standby}</strong> drivers are
+                    available / standby.`;
+
+
+                // ========================================
+                // FLEET INFORMATION
+                // ========================================
+
+                document.getElementById('fleetBriefing').innerHTML =
+
+                    `<strong>Fleet Safety & Information:</strong>
+                    Driver and order statistics are synchronized with
+                    the MongoDB database. GPS tracking and driving-hour
+                    monitoring are not currently available.`;
+
+
+                // ========================================
+                // UPDATE STATUS
+                // ========================================
+
+                const now = new Date();
+
+                updateStatus.textContent =
+                    'Last updated: ' + now.toLocaleTimeString();
+
+                updateStatus.className =
+                    'dashboard-status success';
+            }
+
+            catch (error) {
+
+            console.error('Dashboard Statistics Error:', error);
+
+            updateStatus.textContent = 'Dashboard Error: ' + error.message;
+            updateStatus.className = 'dashboard-status error';
+
+            }
+
+        }
+
+
+        // ========================================
+        // INITIALIZE DASHBOARD
+        // ========================================
+
+        updateCurrentDate();
+
+        loadDashboardStats();
+
+
+        // ========================================
+        // AUTOMATIC REFRESH EVERY 5 SECONDS
+        // ========================================
+
+        setInterval(() => {
+
+            loadDashboardStats();
+
+            updateCurrentDate();
+
+        }, 10000);
+
+
+        // ========================================
+        // REFRESH WHEN RETURNING TO DASHBOARD
+        // ========================================
+
+        document.addEventListener(
+            'visibilitychange',
+            () => {
+
+                if (!document.hidden) {
+
+                    loadDashboardStats();
+
+                    updateCurrentDate();
+
+                }
+
+            }
+        );
+
+    </script>
+
 </body>
+
 </html>

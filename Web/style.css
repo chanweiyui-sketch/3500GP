@@ -5,6 +5,7 @@
 
 /* 1. 設計變數與全域設定 */
 :root {
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     --primary: #2457c5;         /* 主色調：深藍 */
     --primary-dark: #193d87;
     --primary-light: #edf3ff;

@@ -1,13 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drivers & Fleet Status - Suda Logistics (Hong Kong) Management System</title>
+    <title>Drivers & Fleet Status - Suda Logistics Management System</title>
     <link rel="stylesheet" href="style.css">
 
     <style>
-        /* ---------- 工具列：搜尋框與結果計數 / Toolbar: Search box & result count ---------- */
         .driver-search {
             width: 260px;
             min-height: 36px;
@@ -22,93 +22,161 @@
             white-space: nowrap;
         }
 
-        @media (max-width: 576px) {
-            .driver-search { width: 100%; }
-        }
         .driver-table {
-            min-width: 1040px;
+            min-width: 1150px;
             font-size: 13.5px;
         }
 
         .driver-table th,
         .driver-table td {
-            padding: 12px 12px;
+            padding: 12px;
         }
 
-        .driver-table td:nth-child(1),
-        .driver-table td:nth-child(2),
-        .driver-table td:nth-child(3),
-        .driver-table td:nth-child(6),
-        .driver-table td:nth-child(7),
-        .driver-table td:nth-child(8),
-        .driver-table td:nth-child(9) {
+        .driver-table td {
+            vertical-align: middle;
+        }
+
+        .driver-table .btn {
             white-space: nowrap;
+            margin: 2px;
         }
 
-        .driver-table .btn { white-space: nowrap; }
+        .add-driver-form .form-control {
+            width: 100%;
+        }
+
+        #addDriverMessage,
+        #editDriverMessage,
+        #dispatchMessage,
+        #terminateMessage {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            min-width: 160px;
+        }
+
+        .action-buttons .btn {
+            font-size: 12px;
+        }
+
+        @media (max-width: 576px) {
+            .driver-search {
+                width: 100%;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- ===================================================
-         【左側導覽列】頁面跳轉連結
-         [Left Sidebar] Page Navigation Links
-         =================================================== -->
+    <!-- Sidebar -->
     <nav class="sidebar" aria-label="System Navigation">
-        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> System Operations Center</div>
+
+        <div class="brand">
+            <i class="fas fa-truck-fast" aria-hidden="true"></i>
+            System Operations Center
+        </div>
 
         <a href="Dashboard.html" class="nav-item">
-            <i class="fas fa-gauge-high" aria-hidden="true"></i> Operations Overview
+            <i class="fas fa-gauge-high" aria-hidden="true"></i>
+            Operations Overview
         </a>
+
         <a href="Orders.html" class="nav-item">
-            <i class="fas fa-file-invoice" aria-hidden="true"></i> Orders & Status
+            <i class="fas fa-file-invoice" aria-hidden="true"></i>
+            Orders & Status
         </a>
-        <!-- 當前頁面高亮：旗下司機信息與狀態 / Current page active: Drivers & Fleet Status -->
+
         <a href="Drivers.html" class="nav-item active">
-            <i class="fas fa-truck" aria-hidden="true"></i> Drivers & Fleet Status
+            <i class="fas fa-truck" aria-hidden="true"></i>
+            Drivers & Fleet Status
         </a>
 
         <a href="HomePage.html" class="nav-item text-warning mt-4">
-            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Log Out
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+            Log Out
         </a>
+
     </nav>
 
-    <!-- ===================================================
-         【右側主要內容區】
-         [Right Main Content Area]
-         =================================================== -->
+
+    <!-- Main Content -->
     <main class="main-content">
 
         <header class="top-bar">
+
             <div>
-                <h5 class="m-0 fw-bold">Fleet Duty Status Monitoring</h5>
+                <h5 class="m-0 fw-bold">
+                    Fleet Duty Status Monitoring
+                </h5>
             </div>
+
             <div class="d-flex align-items-center">
-                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> Dispatch Supervisor (Admin)</span>
-                <span class="text-muted">2026-10-13</span>
+                <span class="me-3">
+                    <i class="fas fa-user-circle" aria-hidden="true"></i>
+                    Dispatch Supervisor (Admin)
+                </span>
+
+                <span class="text-muted" id="currentDate"></span>
             </div>
+
         </header>
 
+
         <section class="panel">
+
+            <!-- Toolbar -->
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-                <h5 class="fw-bold m-0">Driver Profiles & Duty Status</h5>
-                <div class="d-flex align-items-center gap-2">
-                    <input type="text" id="driverSearch" class="form-control driver-search"
-                           placeholder="Search name / phone / vehicle plate..."
-                           aria-label="Search driver information"
-                           autocomplete="off">
+
+                <h5 class="fw-bold m-0">
+                    Driver Profiles & Duty Status
+                </h5>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                    <input
+                        type="text"
+                        id="driverSearch"
+                        class="form-control driver-search"
+                        placeholder="Search name / phone / vehicle plate..."
+                        aria-label="Search driver information"
+                        autocomplete="off">
+
+                    <span id="driverCount" class="driver-count"></span>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        id="addDriverBtn">
+                        + Add New Driver
+                    </button>
+
                 </div>
+
             </div>
 
-            <!-- 司機清單表格 / Drivers Table -->
+
+            <p id="loadingMessage">
+                Loading drivers from database...
+            </p>
+
+
+            <!-- Drivers Table -->
             <div class="table-responsive">
+
                 <table class="table table-hover driver-table">
+
                     <thead>
                         <tr>
                             <th>Driver ID</th>
                             <th>Name</th>
                             <th>Phone Number</th>
-                            <th>Driving License / Experience</th>
                             <th>Assigned Vehicle / Type</th>
                             <th>Payload Capacity</th>
                             <th>Current Duty Status</th>
@@ -116,427 +184,1590 @@
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="drivers-table-body">
 
-                        <!-- 司機 1：運輸中（可終止派送） / Driver 1: In Transit (Terminate delivery available) -->
-                        <tr class="driver-row"
-                            data-driver-id="DRV-001"
-                            data-driver-name="Chen Zhiqiang"
-                            data-order-no="ORD-20261013-001">
-                            <td><strong>DRV-001</strong></td>
-                            <td><strong>Chen Zhiqiang</strong></td>
-                            <td>9811 2233</td>
-                            <td>Class 19 (Heavy Goods Vehicle, 8 yrs)</td>
-                            <td>TK 8892 (16-ton Box Truck)</td>
-                            <td>10.0 tons</td>
-                            <td class="js-status">In Transit (En Route)</td>
-                            <td class="js-order">ORD-20261013-001</td>
-                            <td class="js-action text-center">
-                                <div class="lms-btn-group">
-                                    <button type="button" class="btn btn-sm btn-primary">In Transit</button>
-                                    <button type="button" class="btn btn-sm btn-primary lms-caret"
-                                            data-menu-toggle
-                                            data-driver-id="DRV-001"
-                                            aria-haspopup="menu"
-                                            aria-expanded="false">
-                                        <span class="visually-hidden">More actions</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                    <tbody id="drivers-table-body"></tbody>
 
-                        <!-- 司機 2：空閒待命（可派送 -> 跳轉 Orders.html） / Driver 2: Available/Standby (Can dispatch -> Redirect to Orders.html) -->
-                        <tr class="driver-row"
-                            data-driver-id="DRV-002"
-                            data-driver-name="Li Changsheng"
-                            data-order-no="">
-                            <td><strong>DRV-002</strong></td>
-                            <td><strong>Li Changsheng</strong></td>
-                            <td>6244 5566</td>
-                            <td>Class 18 (Medium Goods Vehicle, 5 yrs)</td>
-                            <td>UY 3340 (5.5-ton Light Goods Vehicle)</td>
-                            <td>3.5 tons</td>
-                            <td class="js-status">Available / Standby (Assignable)</td>
-                            <td class="js-order"><span class="text-muted">No Active Order</span></td>
-                            <td class="js-action text-center">
-                                <a href="Orders.html?driver=Li Changsheng (UY 3340)" class="btn btn-sm btn-success">Dispatch</a>
-                            </td>
-                        </tr>
-
-                        <!-- 司機 3：空閒待命（可派送 -> 跳轉 Orders.html） / Driver 3: Available/Standby (Can dispatch -> Redirect to Orders.html) -->
-                        <tr class="driver-row"
-                            data-driver-id="DRV-003"
-                            data-driver-name="Zhang Jianguo"
-                            data-order-no="">
-                            <td><strong>DRV-003</strong></td>
-                            <td><strong>Zhang Jianguo</strong></td>
-                            <td>9788 9900</td>
-                            <td>Class 20 (Articulated Vehicle / Tractor Unit, 12 yrs)</td>
-                            <td>VF 7762 (24-ton Container Tractor)</td>
-                            <td>24.0 tons</td>
-                            <td class="js-status">Available / Standby (Assignable)</td>
-                            <td class="js-order"><span class="text-muted">No Active Order</span></td>
-                            <td class="js-action text-center">
-                                <a href="Orders.html?driver=Zhang Jianguo (VF 7762)" class="btn btn-sm btn-success">Dispatch</a>
-                            </td>
-                        </tr>
-
-                        <!-- 司機 4：排休中（完全不可操作） / Driver 4: Scheduled Off (Non-operational) -->
-                        <tr class="driver-row"
-                            data-driver-id="DRV-004"
-                            data-driver-name="Zhao Ming"
-                            data-order-no="">
-                            <td><strong>DRV-004</strong></td>
-                            <td><strong>Zhao Ming</strong></td>
-                            <td>5433 2211</td>
-                            <td>Class 18 (Medium Goods Vehicle, 4 yrs)</td>
-                            <td>SL 5512 (9-ton Flatbed Crane Truck)</td>
-                            <td>6.0 tons</td>
-                            <td class="js-status">Offline / Scheduled Off</td>
-                            <td class="js-order"><span class="text-muted">-</span></td>
-                            <td class="js-action text-center">
-                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Unavailable</button>
-                            </td>
-                        </tr>
-
-                    </tbody>
                 </table>
+
             </div>
+
         </section>
 
     </main>
 
-    <!-- ===================================================
-         【操作下拉選單】掛在 body 上以固定定位，避免被表格捲動區裁切
-         [Action Dropdown Menu] Attached to body to prevent clipping
-         =================================================== -->
-    <div class="lms-menu" id="driverMenu" role="menu" aria-label="Driver Actions"></div>
 
-    <!-- ===================================================
-         【終止派送原因彈窗】
-         [Terminate Delivery Modal]
-         =================================================== -->
-    <div class="lms-modal" id="terminateModal" hidden>
-        <div class="lms-modal-backdrop" data-modal-close></div>
+    <!-- Driver Actions Dropdown -->
+    <div
+        class="lms-menu"
+        id="driverMenu"
+        role="menu"
+        aria-label="Driver Actions">
+    </div>
 
-        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terminateModalTitle">
+
+    <!-- Add New Driver Modal -->
+    <div class="lms-modal" id="addDriverModal" hidden>
+
+        <div class="lms-modal-backdrop" data-add-close></div>
+
+        <div
+            class="lms-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="addDriverTitle">
+
             <header class="lms-modal-header">
-                <h5 id="terminateModalTitle">Terminate Delivery — Reason Selection</h5>
-                <button type="button" class="lms-modal-close" data-modal-close aria-label="Close">×</button>
+
+                <h5 id="addDriverTitle">Add New Driver</h5>
+
+                <button type="button" class="lms-modal-close"
+                    data-add-close aria-label="Close">×</button>
+
             </header>
 
             <div class="lms-modal-body">
-                <!-- 隱藏欄位：記錄目標司機與訂單 / Hidden fields: Store target driver and order -->
+
+                <form id="addDriverForm" class="add-driver-form">
+
+                    <div class="mb-3">
+                        <label for="newDriverId" class="form-label">Driver ID</label>
+                        <input type="text" class="form-control"
+                            id="newDriverId" placeholder="e.g. DRV-005" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="newDriverName" class="form-label">Driver Name</label>
+                        <input type="text" class="form-control"
+                            id="newDriverName" placeholder="Enter driver name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="newDriverPhone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control"
+                            id="newDriverPhone" placeholder="e.g. 9123 4567" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="newDriverVehicle" class="form-label">Vehicle Number</label>
+                        <input type="text" class="form-control"
+                            id="newDriverVehicle" placeholder="e.g. AB 1234" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="newDriverCapacity" class="form-label">
+                            Payload Capacity (tons)
+                        </label>
+                        <input type="number" class="form-control"
+                            id="newDriverCapacity" min="0.1" step="0.1"
+                            placeholder="e.g. 8" required>
+                    </div>
+
+                    <p id="addDriverMessage"></p>
+
+                    <footer class="lms-modal-footer">
+
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-add-close>Cancel</button>
+
+                        <button type="submit" class="btn btn-primary"
+                            id="saveDriverBtn">Save Driver</button>
+
+                    </footer>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Edit Driver Modal -->
+    <div class="lms-modal" id="editDriverModal" hidden>
+
+        <div class="lms-modal-backdrop" data-edit-close></div>
+
+        <div class="lms-modal-dialog" role="dialog"
+            aria-modal="true" aria-labelledby="editDriverTitle">
+
+            <header class="lms-modal-header">
+
+                <h5 id="editDriverTitle">Edit Driver Information</h5>
+
+                <button type="button" class="lms-modal-close"
+                    data-edit-close aria-label="Close">×</button>
+
+            </header>
+
+            <div class="lms-modal-body">
+
+                <form id="editDriverForm">
+
+                    <input type="hidden" id="editDriverMongoId">
+
+                    <div class="mb-3">
+                        <label for="editDriverId" class="form-label">Driver ID</label>
+                        <input type="text" class="form-control"
+                            id="editDriverId" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editDriverName" class="form-label">Driver Name</label>
+                        <input type="text" class="form-control"
+                            id="editDriverName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editDriverPhone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control"
+                            id="editDriverPhone" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editDriverVehicle" class="form-label">Vehicle Number</label>
+                        <input type="text" class="form-control"
+                            id="editDriverVehicle" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editDriverCapacity" class="form-label">
+                            Payload Capacity (tons)
+                        </label>
+                        <input type="number" class="form-control"
+                            id="editDriverCapacity" min="0.1"
+                            step="0.1" required>
+                    </div>
+
+                    <p id="editDriverMessage"></p>
+
+                    <footer class="lms-modal-footer">
+
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-edit-close>Cancel</button>
+
+                        <button type="submit" class="btn btn-primary"
+                            id="updateDriverBtn">Save Changes</button>
+
+                    </footer>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Dispatch Driver Modal -->
+    <div class="lms-modal" id="dispatchModal" hidden>
+
+        <div class="lms-modal-backdrop" data-dispatch-close></div>
+
+        <div class="lms-modal-dialog" role="dialog"
+            aria-modal="true" aria-labelledby="dispatchTitle">
+
+            <header class="lms-modal-header">
+
+                <h5 id="dispatchTitle">Dispatch Driver</h5>
+
+                <button type="button" class="lms-modal-close"
+                    data-dispatch-close aria-label="Close">×</button>
+
+            </header>
+
+            <div class="lms-modal-body">
+
+                <input type="hidden" id="dispatchDriverMongoId">
+
+                <div class="mb-3">
+                    <label class="form-label">Selected Driver</label>
+                    <strong id="dispatchDriverName">—</strong>
+                </div>
+
+                <div class="mb-3">
+                    <label for="dispatchOrderSelect" class="form-label">
+                        Select Pending Order
+                    </label>
+
+                    <select class="form-control" id="dispatchOrderSelect" required>
+                        <option value="">Loading available orders...</option>
+                    </select>
+                </div>
+
+                <p id="dispatchMessage"></p>
+
+                <footer class="lms-modal-footer">
+
+                    <button type="button" class="btn btn-outline-secondary"
+                        data-dispatch-close>Cancel</button>
+
+                    <button type="button" class="btn btn-success"
+                        id="confirmDispatchBtn">Confirm Dispatch</button>
+
+                </footer>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Terminate Delivery Modal -->
+    <div class="lms-modal" id="terminateModal" hidden>
+
+        <div class="lms-modal-backdrop" data-modal-close></div>
+
+        <div class="lms-modal-dialog" role="dialog"
+            aria-modal="true" aria-labelledby="terminateModalTitle">
+
+            <header class="lms-modal-header">
+
+                <h5 id="terminateModalTitle">
+                    Terminate Delivery — Reason Selection
+                </h5>
+
+                <button type="button" class="lms-modal-close"
+                    data-modal-close aria-label="Close">×</button>
+
+            </header>
+
+            <div class="lms-modal-body">
+
                 <input type="hidden" id="targetDriverId">
                 <input type="hidden" id="targetDriverName">
-                <input type="hidden" id="targetOrderNo">
+                <input type="hidden" id="targetOrderId">
 
                 <div class="lms-modal-info">
+
                     <div>
                         <span>Driver</span>
                         <strong id="modalDriverName">—</strong>
                     </div>
+
                     <div>
                         <span>Order No.</span>
                         <strong id="modalOrderNo">—</strong>
                     </div>
+
                 </div>
 
                 <fieldset class="lms-fieldset">
-                    <legend class="form-label">Please select a reason for termination:</legend>
+
+                    <legend class="form-label">
+                        Please select a reason for termination:
+                    </legend>
+
                     <div class="lms-reason-grid" id="reasonGroup">
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Vehicle breakdown en route" checked>
+                            <input type="radio" name="terminateReason"
+                                value="Vehicle breakdown en route" checked>
                             <span>Vehicle breakdown en route</span>
                         </label>
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Traffic accident">
+                            <input type="radio" name="terminateReason"
+                                value="Traffic accident">
                             <span>Traffic accident</span>
                         </label>
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Abnormal cargo damage">
+                            <input type="radio" name="terminateReason"
+                                value="Abnormal cargo damage">
                             <span>Abnormal cargo damage</span>
                         </label>
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Customer requested cancellation en route">
+                            <input type="radio" name="terminateReason"
+                                value="Customer requested cancellation en route">
                             <span>Customer requested cancellation en route</span>
                         </label>
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Road closure, delivery unreachable">
+                            <input type="radio" name="terminateReason"
+                                value="Road closure, delivery unreachable">
                             <span>Road closure, delivery unreachable</span>
                         </label>
+
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason" value="Other reason">
+                            <input type="radio" name="terminateReason"
+                                value="Other reason">
                             <span>Other reason</span>
                         </label>
+
                     </div>
+
                 </fieldset>
 
                 <div class="mb-0">
-                    <label for="terminateRemark" class="form-label">Additional Notes (Optional):</label>
-                    <textarea class="form-control" id="terminateRemark" rows="3" placeholder="Please enter detailed explanation..."></textarea>
+
+                    <label for="terminateRemark" class="form-label">
+                        Additional Notes (Optional):
+                    </label>
+
+                    <textarea class="form-control" id="terminateRemark"
+                        rows="3"
+                        placeholder="Please enter detailed explanation..."></textarea>
+
                 </div>
+
+                <p id="terminateMessage"></p>
+
             </div>
 
             <footer class="lms-modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-modal-close>Cancel</button>
-                <button type="button" class="btn btn-danger" id="confirmTerminateBtn">Confirm Termination</button>
+
+                <button type="button" class="btn btn-outline-secondary"
+                    data-modal-close>Cancel</button>
+
+                <button type="button" class="btn btn-danger"
+                    id="confirmTerminateBtn">Confirm Termination</button>
+
             </footer>
+
         </div>
+
     </div>
 
-    <!-- ===================================================
-         頁面業務腳本（原生 JS，無需 Bootstrap）
-         Page scripts (Vanilla JS, no Bootstrap required)
-         =================================================== -->
+
+    <!-- JavaScript -->
     <script>
-        (function () {
-            'use strict';
+    (function () {
 
-            var rows = Array.prototype.slice.call(document.querySelectorAll('.driver-row'));
-            var menu = document.getElementById('driverMenu');
-            var modal = document.getElementById('terminateModal');
-            var searchInput = document.getElementById('driverSearch');
-            var countLabel = document.getElementById('driverCount');
-            var reasonGroup = document.getElementById('reasonGroup');
-            var confirmBtn = document.getElementById('confirmTerminateBtn');
+        'use strict';
 
-            var openMenuButton = null;
-            var lastFocused = null;
+        // ==========================================
+        // 1. HTML Elements and Data
+        // ==========================================
 
-            function getRow(driverId) {
-                return document.querySelector('.driver-row[data-driver-id="' + driverId + '"]');
+        const tbody = document.getElementById('drivers-table-body');
+        const menu = document.getElementById('driverMenu');
+
+        const modal = document.getElementById('terminateModal');
+        const addModal = document.getElementById('addDriverModal');
+        const editModal = document.getElementById('editDriverModal');
+        const dispatchModal = document.getElementById('dispatchModal');
+
+        const searchInput = document.getElementById('driverSearch');
+        const countLabel = document.getElementById('driverCount');
+        const loadingMessage = document.getElementById('loadingMessage');
+
+        const addDriverBtn = document.getElementById('addDriverBtn');
+        const addDriverForm = document.getElementById('addDriverForm');
+        const addDriverMessage = document.getElementById('addDriverMessage');
+        const saveDriverBtn = document.getElementById('saveDriverBtn');
+
+        const editDriverForm = document.getElementById('editDriverForm');
+        const editDriverMessage = document.getElementById('editDriverMessage');
+        const updateDriverBtn = document.getElementById('updateDriverBtn');
+
+        const dispatchOrderSelect = document.getElementById('dispatchOrderSelect');
+        const dispatchMessage = document.getElementById('dispatchMessage');
+        const confirmDispatchBtn = document.getElementById('confirmDispatchBtn');
+
+        const reasonGroup = document.getElementById('reasonGroup');
+        const confirmTerminateBtn = document.getElementById('confirmTerminateBtn');
+        const terminateMessage = document.getElementById('terminateMessage');
+
+        let drivers = [];
+        let orders = [];
+        let openMenuButton = null;
+        let lastFocused = null;
+
+
+        // ==========================================
+        // 2. Helper Functions
+        // ==========================================
+
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+
+        }
+
+
+        async function requestJSON(url, options = {}) {
+
+            const response = await fetch(url, options);
+            const responseText = await response.text();
+
+            let result = {};
+
+            try {
+
+                result = responseText ? JSON.parse(responseText) : {};
+
+            }
+            catch (err) {
+
+                throw new Error(
+                    'Invalid server response. HTTP ' + response.status
+                );
+
             }
 
-            /* ========== 1. 搜尋（150ms 防抖） / Search (150ms debounce) ========== */
-            var searchTimer = null;
+            if (!response.ok) {
 
-            function filterDrivers() {
-                clearTimeout(searchTimer);
-                searchTimer = setTimeout(function () {
-                    var keyword = searchInput.value.trim().toLowerCase();
+                throw new Error(
+                    result.error || result.message ||
+                    'Request failed. HTTP ' + response.status
+                );
 
-                    rows.forEach(function (row) {
-                        var matched = row.textContent.toLowerCase().indexOf(keyword) !== -1;
-                        row.style.display = matched ? '' : 'none';
-                    });
-
-                    updateCount();
-                }, 150);
             }
 
-            function updateCount() {
-                var visible = rows.filter(function (row) {
-                    return row.style.display !== 'none';
-                }).length;
-                countLabel.textContent = 'Showing ' + visible + ' / ' + rows.length + ' drivers';
+            return result;
+
+        }
+
+
+        function getOrderById(orderId) {
+
+            if (!orderId) return null;
+
+            const id = String(orderId._id || orderId);
+
+            return orders.find(order => order._id === id) || null;
+
+        }
+
+
+        function getOrderNumber(orderId) {
+
+            const order = getOrderById(orderId);
+
+            return order ? order.orderNo : null;
+
+        }
+
+
+        function getDriverByMongoId(id) {
+
+            return drivers.find(driver => driver._id === id) || null;
+
+        }
+
+
+        function getRow(driverId) {
+
+            return tbody.querySelector(
+                '.driver-row[data-driver-id="' + CSS.escape(driverId) + '"]'
+            );
+
+        }
+
+
+        function closeModalElement(element) {
+
+            element.hidden = true;
+            document.body.classList.remove('lms-no-scroll');
+
+        }
+
+
+        function displayCurrentDate() {
+
+            const today = new Date();
+
+            document.getElementById('currentDate').textContent =
+                today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+
+        }
+
+
+        // ==========================================
+        // 3. Load Drivers and Orders
+        // ==========================================
+
+        async function loadDrivers() {
+
+            loadingMessage.textContent = 'Loading drivers from database...';
+
+            try {
+
+                const results = await Promise.all([
+                    requestJSON('/api/drivers'),
+                    requestJSON('/api/orders')
+                ]);
+
+                if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
+                    throw new Error('Invalid driver or order data received.');
+                }
+
+                drivers = results[0];
+                orders = results[1];
+
+                displayDrivers();
+
+                loadingMessage.textContent =
+                    'Successfully loaded ' + drivers.length + ' drivers.';
+
+            }
+            catch (err) {
+
+                console.error('Error loading drivers and orders:', err);
+
+                loadingMessage.textContent =
+                    'Unable to load drivers. Please check the server connection.';
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            Error loading data from database: ${
+                                escapeHTML(err.message)
+                            }
+                        </td>
+                    </tr>
+                `;
+
+                countLabel.textContent = '';
+
             }
 
-            searchInput.addEventListener('input', filterDrivers);
+        }
 
-            // 由訂單頁返回（瀏覽器 bfcache 還原）時清空搜尋條件，
-            // 避免沿用上一次的關鍵字令表格看起來「沒有資料」
-            // Clear search filters when returning from Orders page (browser bfcache restore)
-            window.addEventListener('pageshow', function (event) {
-                if (!event.persisted) return;
-                searchInput.value = '';
-                rows.forEach(function (row) { row.style.display = ''; });
+
+        // ==========================================
+        // 4. Display Drivers
+        // ==========================================
+
+        function displayDrivers() {
+
+            tbody.innerHTML = '';
+
+            if (drivers.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8">No drivers found.</td>
+                    </tr>
+                `;
+
                 updateCount();
-            });
+                return;
 
-            /* ========== 2. 下拉選單 / Dropdown Menu ========== */
-            function closeMenu() {
-                if (!menu.classList.contains('is-open')) return;
-
-                menu.classList.remove('is-open');
-                menu.innerHTML = '';
-
-                if (openMenuButton) {
-                    openMenuButton.setAttribute('aria-expanded', 'false');
-                    openMenuButton = null;
-                }
             }
 
-            function openMenu(button) {
-                var driverId = button.getAttribute('data-driver-id');
-                var row = getRow(driverId);
-                if (!row) return;
 
-                if (openMenuButton === button) {
-                    closeMenu();
-                    return;
+            drivers.forEach(function (driver) {
+
+                const tr = document.createElement('tr');
+
+                tr.className = 'driver-row';
+
+                tr.dataset.driverId = driver.driverId;
+                tr.dataset.mongoId = driver._id;
+                tr.dataset.driverName = driver.name;
+
+                const order = getOrderById(driver.currentOrder);
+                const orderNo = order ? order.orderNo : null;
+
+                tr.dataset.orderNo = orderNo || '';
+                tr.dataset.orderId = order ? order._id : '';
+
+
+                let statusText = driver.status;
+
+                if (driver.status === 'In Transit') {
+
+                    statusText = 'In Transit (En Route)';
+
+                }
+                else if (driver.status === 'Available') {
+
+                    statusText = 'Available / Standby (Assignable)';
+
+                }
+                else if (driver.status === 'Offline') {
+
+                    statusText = 'Offline / Scheduled Off';
+
                 }
 
-                closeMenu();
 
-                var orderNo = row.getAttribute('data-order-no');
+                let dispatchButton = '';
 
-                menu.innerHTML =
-                    '<a class="lms-menu-item" role="menuitem" href="Orders.html">View Assigned Order</a>' +
-                    '<button type="button" class="lms-menu-item is-danger" role="menuitem" data-action="terminate">Terminate Delivery</button>';
+                if (driver.status === 'Available' && !driver.currentOrder) {
 
-                menu.classList.add('is-open');
-                openMenuButton = button;
-                button.setAttribute('aria-expanded', 'true');
+                    dispatchButton = `
+                        <button type="button"
+                            class="btn btn-sm btn-success"
+                            data-action="dispatch"
+                            data-id="${escapeHTML(driver._id)}">
+                            Dispatch
+                        </button>
+                    `;
 
-                // 定位：貼齊按鈕右下角，並限制在視窗範圍內
-                // Positioning: Align to button bottom-right and constrain within viewport
-                var rect = button.getBoundingClientRect();
-                var menuWidth = menu.offsetWidth;
-                var menuHeight = menu.offsetHeight;
-                var gap = 6;
-                var margin = 12;
-
-                var left = rect.right - menuWidth;
-                left = Math.max(margin, Math.min(left, window.innerWidth - menuWidth - margin));
-
-                var top = rect.bottom + gap;
-                if (top + menuHeight > window.innerHeight - margin) {
-                    top = Math.max(margin, rect.top - menuHeight - gap);
                 }
 
-                menu.style.left = left + 'px';
-                menu.style.top = top + 'px';
 
-                var firstItem = menu.querySelector('.lms-menu-item');
-                if (firstItem) firstItem.focus();
-            }
+                let transitButton = '';
 
-            menu.addEventListener('click', function (event) {
-                var action = event.target.closest('[data-action="terminate"]');
-                if (!action || !openMenuButton) return;
+                if (driver.status === 'In Transit') {
 
-                var driverId = openMenuButton.getAttribute('data-driver-id');
-                var row = getRow(driverId);
+                    transitButton = `
+                        <button type="button"
+                            class="btn btn-sm btn-primary"
+                            data-menu-toggle
+                            data-driver-id="${escapeHTML(driver.driverId)}"
+                            aria-haspopup="menu"
+                            aria-expanded="false">
+                            In Transit ▾
+                        </button>
+                    `;
 
-                closeMenu();
-                openTerminateModal(
-                    driverId,
-                    row.getAttribute('data-driver-name'),
-                    row.getAttribute('data-order-no')
-                );
+                }
+
+
+                let unavailableButton = '';
+
+                if (driver.status === 'Offline' || driver.status === 'Suspended') {
+
+                    unavailableButton = `
+                        <button type="button"
+                            class="btn btn-sm btn-outline-secondary" disabled>
+                            Unavailable
+                        </button>
+                    `;
+
+                }
+
+
+                const viewOrderButton = order ? `
+                    <a href="Orders.html?orderId=${encodeURIComponent(order._id)}"
+                        class="btn btn-sm btn-outline-primary">
+                        View Order
+                    </a>
+                ` : '';
+
+
+                tr.innerHTML = `
+
+                    <td><strong>${escapeHTML(driver.driverId)}</strong></td>
+
+                    <td><strong>${escapeHTML(driver.name)}</strong></td>
+
+                    <td>${escapeHTML(driver.phone)}</td>
+
+                    <td>${escapeHTML(driver.vehicle)}</td>
+
+                    <td>${escapeHTML(driver.capacity)} tons</td>
+
+                    <td class="js-status">${escapeHTML(statusText)}</td>
+
+                    <td class="js-order">
+                        ${
+                            orderNo
+                            ? escapeHTML(orderNo)
+                            : '<span class="text-muted">No Active Order</span>'
+                        }
+                    </td>
+
+                    <td class="text-center">
+
+                        <div class="action-buttons">
+
+                            ${dispatchButton}
+                            ${transitButton}
+                            ${unavailableButton}
+                            ${viewOrderButton}
+
+                            <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-action="edit"
+                                data-id="${escapeHTML(driver._id)}">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-action="delete"
+                                data-id="${escapeHTML(driver._id)}">
+                                Delete
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                `;
+
+                tbody.appendChild(tr);
+
             });
 
-            document.addEventListener('click', function (event) {
-                var toggle = event.target.closest('[data-menu-toggle]');
-                if (toggle) {
-                    event.preventDefault();
-                    openMenu(toggle);
-                    return;
-                }
-                if (!event.target.closest('#driverMenu')) {
-                    closeMenu();
-                }
-            });
+            filterDrivers();
 
-            window.addEventListener('resize', closeMenu);
-            window.addEventListener('scroll', closeMenu, true);
+        }
 
-            /* ========== 3. 終止派送彈窗 / Terminate Delivery Modal ========== */
-            function syncReasonStyles() {
-                Array.prototype.forEach.call(reasonGroup.querySelectorAll('.lms-reason'), function (label) {
-                    var input = label.querySelector('input');
-                    label.classList.toggle('is-checked', input.checked);
-                });
-            }
 
-            function openTerminateModal(driverId, driverName, orderNo) {
-                lastFocused = document.activeElement;
+        // ==========================================
+        // 5. Search Drivers
+        // ==========================================
 
-                document.getElementById('targetDriverId').value = driverId;
-                document.getElementById('targetDriverName').value = driverName;
-                document.getElementById('targetOrderNo').value = orderNo;
-                document.getElementById('modalDriverName').textContent = driverName;
-                document.getElementById('modalOrderNo').textContent = orderNo;
+        function filterDrivers() {
 
-                // 重置表單 / Reset form
-                reasonGroup.querySelector('input[name="terminateReason"]').checked = true;
-                document.getElementById('terminateRemark').value = '';
-                syncReasonStyles();
+            const keyword = searchInput.value.trim().toLowerCase();
 
-                modal.hidden = false;
-                document.body.classList.add('lms-no-scroll');
+            const rows = tbody.querySelectorAll('.driver-row');
 
-                var firstReason = reasonGroup.querySelector('input[name="terminateReason"]');
-                if (firstReason) firstReason.focus();
-            }
+            rows.forEach(function (row) {
 
-            function closeModal() {
-                if (modal.hidden) return;
+                const matched =
+                    row.textContent.toLowerCase().includes(keyword);
 
-                modal.hidden = true;
-                document.body.classList.remove('lms-no-scroll');
+                row.style.display = matched ? '' : 'none';
 
-                if (lastFocused && typeof lastFocused.focus === 'function') {
-                    lastFocused.focus();
-                }
-                lastFocused = null;
-            }
-
-            modal.addEventListener('click', function (event) {
-                if (event.target.closest('[data-modal-close]')) {
-                    closeModal();
-                }
-            });
-
-            document.addEventListener('keydown', function (event) {
-                if (event.key !== 'Escape') return;
-
-                if (!modal.hidden) {
-                    closeModal();
-                } else {
-                    closeMenu();
-                }
-            });
-
-            reasonGroup.addEventListener('change', syncReasonStyles);
-
-            /* ========== 4. 確認終止：更新畫面狀態 / Confirm Termination: Update UI State ========== */
-            confirmBtn.addEventListener('click', function () {
-                var driverId = document.getElementById('targetDriverId').value;
-                var driverName = document.getElementById('targetDriverName').value;
-                var orderNo = document.getElementById('targetOrderNo').value;
-                var reasonInput = document.querySelector('input[name="terminateReason"]:checked');
-                var selectedReason = reasonInput ? reasonInput.value : '';
-                var remark = document.getElementById('terminateRemark').value.trim();
-
-                // ---------- 對接後端接口的位置（此處保留 console 記錄） ----------
-                console.log('[Terminate Delivery]', {
-                    driverId: driverId,
-                    driverName: driverName,
-                    orderNo: orderNo,
-                    reason: selectedReason,
-                    notes: remark || 'None'
-                });
-
-                // ---------- 即時更新表格狀態 / Real-time table update ----------
-                var row = getRow(driverId);
-                if (row) {
-                    var statusCell = row.querySelector('.js-status');
-                    statusCell.innerHTML = 'Suspended</span>';
-
-                    var orderCell = row.querySelector('.js-order');
-                    orderCell.innerHTML = '<span class="text-muted">' + orderNo + ' (Terminated)</span>';
-
-                    var actionCell = row.querySelector('.js-action');
-                    actionCell.innerHTML =
-                        '<button type="button" class="btn btn-sm btn-outline-secondary" disabled>Delivery Terminated</button>';
-                }
-
-                closeModal();
-
-                // 結果提示：改用瀏覽器原生 alert / Result alert
-                window.alert(
-                    'Delivery Terminated\n\n' +
-                    'Driver: ' + driverName + '\n' +
-                    'Order: ' + orderNo + '\n' +
-                    'Reason: ' + selectedReason +
-                    (remark ? '\nNotes: ' + remark : '')
-                );
             });
 
             updateCount();
-        })();
+
+        }
+
+
+        function updateCount() {
+
+            const rows = Array.from(
+                tbody.querySelectorAll('.driver-row')
+            );
+
+            const visible = rows.filter(
+                row => row.style.display !== 'none'
+            ).length;
+
+            countLabel.textContent =
+                'Showing ' + visible + ' / ' + rows.length + ' drivers';
+
+        }
+
+
+        searchInput.addEventListener('input', filterDrivers);
+
+
+        // ==========================================
+        // 6. Add Driver
+        // ==========================================
+
+        addDriverBtn.addEventListener('click', function () {
+
+            addDriverForm.reset();
+
+            addDriverMessage.textContent = '';
+            addDriverMessage.style.color = '';
+
+            addModal.hidden = false;
+            document.body.classList.add('lms-no-scroll');
+
+            document.getElementById('newDriverId').focus();
+
+        });
+
+
+        function closeAddModal() {
+
+            closeModalElement(addModal);
+
+        }
+
+
+        addModal.addEventListener('click', function (event) {
+
+            if (event.target.closest('[data-add-close]')) {
+                closeAddModal();
+            }
+
+        });
+
+
+        addDriverForm.addEventListener('submit', async function (event) {
+
+            event.preventDefault();
+
+            const driverData = {
+
+                driverId: document.getElementById('newDriverId').value.trim(),
+                name: document.getElementById('newDriverName').value.trim(),
+                phone: document.getElementById('newDriverPhone').value.trim(),
+                vehicle: document.getElementById('newDriverVehicle').value.trim(),
+                capacity: Number(
+                    document.getElementById('newDriverCapacity').value
+                )
+
+            };
+
+
+            if (
+                !driverData.driverId ||
+                !driverData.name ||
+                !driverData.phone ||
+                !driverData.vehicle ||
+                !Number.isFinite(driverData.capacity) ||
+                driverData.capacity <= 0
+            ) {
+
+                addDriverMessage.textContent =
+                    'Please enter valid information in all fields.';
+
+                addDriverMessage.style.color = 'red';
+                return;
+
+            }
+
+
+            saveDriverBtn.disabled = true;
+            saveDriverBtn.textContent = 'Saving...';
+
+            try {
+
+                await requestJSON('/api/drivers', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(driverData)
+
+                });
+
+                addDriverMessage.textContent =
+                    'Driver created successfully!';
+
+                addDriverMessage.style.color = 'green';
+
+                addDriverForm.reset();
+
+                await loadDrivers();
+
+                setTimeout(closeAddModal, 800);
+
+            }
+            catch (err) {
+
+                console.error('Error creating driver:', err);
+
+                addDriverMessage.textContent = err.message;
+                addDriverMessage.style.color = 'red';
+
+            }
+            finally {
+
+                saveDriverBtn.disabled = false;
+                saveDriverBtn.textContent = 'Save Driver';
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 7. Edit Driver
+        // ==========================================
+
+        function openEditModal(driver) {
+
+            document.getElementById('editDriverMongoId').value = driver._id;
+            document.getElementById('editDriverId').value = driver.driverId;
+            document.getElementById('editDriverName').value = driver.name;
+            document.getElementById('editDriverPhone').value = driver.phone;
+            document.getElementById('editDriverVehicle').value = driver.vehicle;
+            document.getElementById('editDriverCapacity').value = driver.capacity;
+
+            editDriverMessage.textContent = '';
+            editDriverMessage.style.color = '';
+
+            editModal.hidden = false;
+            document.body.classList.add('lms-no-scroll');
+
+        }
+
+
+        function closeEditModal() {
+
+            closeModalElement(editModal);
+
+        }
+
+
+        editModal.addEventListener('click', function (event) {
+
+            if (event.target.closest('[data-edit-close]')) {
+                closeEditModal();
+            }
+
+        });
+
+
+        editDriverForm.addEventListener('submit', async function (event) {
+
+            event.preventDefault();
+
+            const id = document.getElementById('editDriverMongoId').value;
+
+            const driverData = {
+
+                driverId: document.getElementById('editDriverId').value.trim(),
+                name: document.getElementById('editDriverName').value.trim(),
+                phone: document.getElementById('editDriverPhone').value.trim(),
+                vehicle: document.getElementById('editDriverVehicle').value.trim(),
+                capacity: Number(
+                    document.getElementById('editDriverCapacity').value
+                )
+
+            };
+
+
+            if (
+                !id ||
+                !driverData.driverId ||
+                !driverData.name ||
+                !driverData.phone ||
+                !driverData.vehicle ||
+                !Number.isFinite(driverData.capacity) ||
+                driverData.capacity <= 0
+            ) {
+
+                editDriverMessage.textContent =
+                    'Please enter valid information.';
+
+                editDriverMessage.style.color = 'red';
+                return;
+
+            }
+
+
+            updateDriverBtn.disabled = true;
+            updateDriverBtn.textContent = 'Updating...';
+
+            try {
+
+                await requestJSON('/api/drivers/' + encodeURIComponent(id), {
+
+                    method: 'PUT',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(driverData)
+
+                });
+
+                editDriverMessage.textContent =
+                    'Driver updated successfully!';
+
+                editDriverMessage.style.color = 'green';
+
+                await loadDrivers();
+
+                setTimeout(closeEditModal, 800);
+
+            }
+            catch (err) {
+
+                console.error('Error updating driver:', err);
+
+                editDriverMessage.textContent = err.message;
+                editDriverMessage.style.color = 'red';
+
+            }
+            finally {
+
+                updateDriverBtn.disabled = false;
+                updateDriverBtn.textContent = 'Save Changes';
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 8. Delete Driver
+        // ==========================================
+
+        async function deleteDriver(id) {
+
+            const driver = getDriverByMongoId(id);
+
+            if (!driver) return;
+
+            const confirmed = confirm(
+                'Are you sure you want to delete driver ' +
+                driver.driverId + ' - ' + driver.name + '?'
+            );
+
+            if (!confirmed) return;
+
+
+            try {
+
+                await requestJSON('/api/drivers/' + encodeURIComponent(id), {
+
+                    method: 'DELETE'
+
+                });
+
+                alert('Driver deleted successfully.');
+
+                await loadDrivers();
+
+            }
+            catch (err) {
+
+                console.error('Error deleting driver:', err);
+
+                alert('Unable to delete driver: ' + err.message);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 9. Dispatch Driver
+        // ==========================================
+
+        function openDispatchModal(driver) {
+
+            if (driver.status !== 'Available' || driver.currentOrder) {
+
+                alert('This driver is not available for dispatch.');
+                return;
+
+            }
+
+            document.getElementById('dispatchDriverMongoId').value = driver._id;
+
+            document.getElementById('dispatchDriverName').textContent =
+                driver.name + ' (' + driver.driverId + ')';
+
+            dispatchMessage.textContent = '';
+            dispatchMessage.style.color = '';
+
+            dispatchOrderSelect.innerHTML =
+                '<option value="">Select an order</option>';
+
+
+            const pendingOrders = orders.filter(function (order) {
+
+                return (
+                    order.status === 'Pending Driver Assignment' &&
+                    !order.driver
+                );
+
+            });
+
+
+            if (pendingOrders.length === 0) {
+
+                dispatchOrderSelect.innerHTML =
+                    '<option value="">No pending orders available</option>';
+
+            }
+            else {
+
+                pendingOrders.forEach(function (order) {
+
+                    const option = document.createElement('option');
+
+                    option.value = order._id;
+                    option.textContent = order.orderNo + ' - ' + order.shipper;
+
+                    dispatchOrderSelect.appendChild(option);
+
+                });
+
+            }
+
+
+            dispatchModal.hidden = false;
+            document.body.classList.add('lms-no-scroll');
+
+        }
+
+
+        function closeDispatchModal() {
+
+            closeModalElement(dispatchModal);
+
+        }
+
+
+        dispatchModal.addEventListener('click', function (event) {
+
+            if (event.target.closest('[data-dispatch-close]')) {
+                closeDispatchModal();
+            }
+
+        });
+
+
+        confirmDispatchBtn.addEventListener('click', async function () {
+
+            const driverId =
+                document.getElementById('dispatchDriverMongoId').value;
+
+            const orderId = dispatchOrderSelect.value;
+
+            if (!orderId) {
+
+                dispatchMessage.textContent =
+                    'Please select an order first.';
+
+                dispatchMessage.style.color = 'red';
+                return;
+
+            }
+
+
+            confirmDispatchBtn.disabled = true;
+            confirmDispatchBtn.textContent = 'Dispatching...';
+
+            try {
+
+                await requestJSON(
+                    '/api/orders/' + encodeURIComponent(orderId) + '/assign',
+                    {
+
+                        method: 'PUT',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            driverId: driverId
+                        })
+
+                    }
+                );
+
+                dispatchMessage.textContent =
+                    'Driver assigned successfully!';
+
+                dispatchMessage.style.color = 'green';
+
+                await loadDrivers();
+
+                setTimeout(closeDispatchModal, 800);
+
+            }
+            catch (err) {
+
+                console.error('Error dispatching driver:', err);
+
+                dispatchMessage.textContent = err.message;
+                dispatchMessage.style.color = 'red';
+
+            }
+            finally {
+
+                confirmDispatchBtn.disabled = false;
+                confirmDispatchBtn.textContent = 'Confirm Dispatch';
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 10. Driver Actions
+        // ==========================================
+
+        tbody.addEventListener('click', function (event) {
+
+            const button = event.target.closest('[data-action]');
+
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const id = button.dataset.id;
+
+            if (action === 'edit') {
+
+                const driver = getDriverByMongoId(id);
+
+                if (driver) openEditModal(driver);
+
+            }
+            else if (action === 'delete') {
+
+                deleteDriver(id);
+
+            }
+            else if (action === 'dispatch') {
+
+                const driver = getDriverByMongoId(id);
+
+                if (driver) openDispatchModal(driver);
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 11. Driver Actions Dropdown
+        // ==========================================
+
+        function closeMenu() {
+
+            if (!menu.classList.contains('is-open')) return;
+
+            menu.classList.remove('is-open');
+            menu.innerHTML = '';
+
+            if (openMenuButton) {
+
+                openMenuButton.setAttribute('aria-expanded', 'false');
+                openMenuButton = null;
+
+            }
+
+        }
+
+
+        function openMenu(button) {
+
+            const driverId = button.getAttribute('data-driver-id');
+            const row = getRow(driverId);
+
+            if (!row) return;
+
+            if (openMenuButton === button) {
+
+                closeMenu();
+                return;
+
+            }
+
+            closeMenu();
+
+            const orderId = row.dataset.orderId;
+
+            if (!orderId) return;
+
+            menu.innerHTML = `
+
+                <a class="lms-menu-item"
+                    role="menuitem"
+                    href="Orders.html?orderId=${encodeURIComponent(orderId)}">
+                    View Assigned Order
+                </a>
+
+                <button type="button"
+                    class="lms-menu-item is-danger"
+                    role="menuitem"
+                    data-action="terminate">
+                    Terminate Delivery
+                </button>
+
+            `;
+
+            menu.classList.add('is-open');
+            openMenuButton = button;
+
+            button.setAttribute('aria-expanded', 'true');
+
+            const rect = button.getBoundingClientRect();
+
+            const menuWidth = menu.offsetWidth;
+            const menuHeight = menu.offsetHeight;
+
+            const gap = 6;
+            const margin = 12;
+
+            let left = rect.right - menuWidth;
+
+            left = Math.max(
+                margin,
+                Math.min(left, window.innerWidth - menuWidth - margin)
+            );
+
+            let top = rect.bottom + gap;
+
+            if (top + menuHeight > window.innerHeight - margin) {
+
+                top = Math.max(
+                    margin,
+                    rect.top - menuHeight - gap
+                );
+
+            }
+
+            menu.style.left = left + 'px';
+            menu.style.top = top + 'px';
+
+        }
+
+
+        menu.addEventListener('click', function (event) {
+
+            const action = event.target.closest(
+                '[data-action="terminate"]'
+            );
+
+            if (!action || !openMenuButton) return;
+
+            const driverId =
+                openMenuButton.getAttribute('data-driver-id');
+
+            const row = getRow(driverId);
+
+            closeMenu();
+
+            if (!row) return;
+
+            openTerminateModal(
+                row.dataset.mongoId,
+                row.dataset.driverName,
+                row.dataset.orderId,
+                row.dataset.orderNo
+            );
+
+        });
+
+
+        document.addEventListener('click', function (event) {
+
+            const toggle = event.target.closest('[data-menu-toggle]');
+
+            if (toggle) {
+
+                event.preventDefault();
+                openMenu(toggle);
+                return;
+
+            }
+
+            if (!event.target.closest('#driverMenu')) {
+                closeMenu();
+            }
+
+        });
+
+
+        window.addEventListener('resize', closeMenu);
+        window.addEventListener('scroll', closeMenu, true);
+
+
+        // ==========================================
+        // 12. Terminate Delivery
+        // ==========================================
+
+        function syncReasonStyles() {
+
+            reasonGroup.querySelectorAll('.lms-reason').forEach(function (label) {
+
+                const input = label.querySelector('input');
+
+                label.classList.toggle('is-checked', input.checked);
+
+            });
+
+        }
+
+
+        function openTerminateModal(driverId, driverName, orderId, orderNo) {
+
+            if (!orderId || !orderNo) {
+
+                alert('This driver has no active order.');
+                return;
+
+            }
+
+            lastFocused = document.activeElement;
+
+            document.getElementById('targetDriverId').value = driverId;
+            document.getElementById('targetDriverName').value = driverName;
+            document.getElementById('targetOrderId').value = orderId;
+
+            document.getElementById('modalDriverName').textContent = driverName;
+            document.getElementById('modalOrderNo').textContent = orderNo;
+
+            reasonGroup.querySelector(
+                'input[name="terminateReason"]'
+            ).checked = true;
+
+            document.getElementById('terminateRemark').value = '';
+
+            terminateMessage.textContent = '';
+            terminateMessage.style.color = '';
+
+            syncReasonStyles();
+
+            modal.hidden = false;
+            document.body.classList.add('lms-no-scroll');
+
+        }
+
+
+        function closeTerminateModal() {
+
+            if (modal.hidden) return;
+
+            closeModalElement(modal);
+
+            if (lastFocused && typeof lastFocused.focus === 'function') {
+                lastFocused.focus();
+            }
+
+            lastFocused = null;
+
+        }
+
+
+        modal.addEventListener('click', function (event) {
+
+            if (event.target.closest('[data-modal-close]')) {
+                closeTerminateModal();
+            }
+
+        });
+
+
+        reasonGroup.addEventListener('change', syncReasonStyles);
+
+
+        confirmTerminateBtn.addEventListener('click', async function () {
+
+            const orderId =
+                document.getElementById('targetOrderId').value;
+
+            const reasonInput = reasonGroup.querySelector(
+                'input[name="terminateReason"]:checked'
+            );
+
+            const reason = reasonInput ? reasonInput.value : '';
+
+            const remark =
+                document.getElementById('terminateRemark').value.trim();
+
+
+            if (!orderId || !reason) {
+
+                terminateMessage.textContent =
+                    'Missing order information or termination reason.';
+
+                terminateMessage.style.color = 'red';
+                return;
+
+            }
+
+
+            confirmTerminateBtn.disabled = true;
+            confirmTerminateBtn.textContent = 'Processing...';
+
+            try {
+
+                await requestJSON(
+                    '/api/orders/' + encodeURIComponent(orderId) + '/terminate',
+                    {
+
+                        method: 'PUT',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+
+                            reason: reason,
+
+                            // Backend accepts "notes".
+                            notes: remark
+
+                        })
+
+                    }
+                );
+
+                terminateMessage.textContent =
+                    'Delivery terminated successfully!';
+
+                terminateMessage.style.color = 'green';
+
+                await loadDrivers();
+
+                setTimeout(closeTerminateModal, 800);
+
+            }
+            catch (err) {
+
+                console.error('Error terminating delivery:', err);
+
+                terminateMessage.textContent = err.message;
+                terminateMessage.style.color = 'red';
+
+            }
+            finally {
+
+                confirmTerminateBtn.disabled = false;
+                confirmTerminateBtn.textContent = 'Confirm Termination';
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 13. Keyboard Controls
+        // ==========================================
+
+        document.addEventListener('keydown', function (event) {
+
+            if (event.key !== 'Escape') return;
+
+            if (!modal.hidden) {
+
+                closeTerminateModal();
+
+            }
+            else if (!addModal.hidden) {
+
+                closeAddModal();
+
+            }
+            else if (!editModal.hidden) {
+
+                closeEditModal();
+
+            }
+            else if (!dispatchModal.hidden) {
+
+                closeDispatchModal();
+
+            }
+            else {
+
+                closeMenu();
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 14. Load Data When Page Opens
+        // ==========================================
+
+        displayCurrentDate();
+        loadDrivers();
+
+    })();
     </script>
+
 </body>
 </html>

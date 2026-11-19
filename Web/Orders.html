@@ -4,62 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orders & Status</title>
-    <!-- Global Shared Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- ===================================================
-         [Left Sidebar] Page Navigation Links
-         =================================================== -->
+    <!-- Sidebar -->
     <nav class="sidebar" aria-label="System Navigation">
-        <div class="brand"><i class="fas fa-truck-fast" aria-hidden="true"></i> System Operations Center</div>
-        
+        <div class="brand">
+            <i class="fas fa-truck-fast" aria-hidden="true"></i>
+            System Operations Center
+        </div>
+
         <a href="Dashboard.html" class="nav-item">
-            <i class="fas fa-gauge-high" aria-hidden="true"></i> Operations Overview
+            <i class="fas fa-gauge-high" aria-hidden="true"></i>
+            Operations Overview
         </a>
-        <!-- Current Active Page: Orders & Status -->
+
         <a href="Orders.html" class="nav-item active">
-            <i class="fas fa-file-invoice" aria-hidden="true"></i> Orders & Status
+            <i class="fas fa-file-invoice" aria-hidden="true"></i>
+            Orders & Status
         </a>
+
         <a href="Drivers.html" class="nav-item">
-            <i class="fas fa-truck" aria-hidden="true"></i> Drivers & Fleet Status
+            <i class="fas fa-truck" aria-hidden="true"></i>
+            Drivers & Fleet Status
         </a>
 
         <a href="HomePage.html" class="nav-item text-warning mt-4">
-            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Log Out
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+            Log Out
         </a>
     </nav>
 
-    <!-- ===================================================
-         [Right Main Content Area]
-         =================================================== -->
+    <!-- Main Content -->
     <main class="main-content">
-        
+
         <header class="top-bar">
             <div>
-                <h5 class="m-0 fw-bold">Hong Kong Order Dispatch Management</h5>
+                <h5 class="m-0 fw-bold">
+                    Hong Kong Order Dispatch Management
+                </h5>
             </div>
+
             <div class="d-flex align-items-center">
-                <span class="me-3"><i class="fas fa-user-circle" aria-hidden="true"></i> Dispatch Supervisor (Admin)</span>
-                <span class="text-muted">2026-10-13</span>
+                <span class="me-3">
+                    <i class="fas fa-user-circle" aria-hidden="true"></i>
+                    Dispatch Supervisor (Admin)
+                </span>
+                <span class="text-muted" id="currentDate"></span>
             </div>
         </header>
 
         <section class="panel">
+
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h5 class="fw-bold m-0">Orders & Real-Time Status</h5>
-                
-                <!-- Search & New Order Button -->
+
+                <h5 class="fw-bold m-0">
+                    Orders & Real-Time Status
+                </h5>
+
                 <div class="d-flex gap-2">
-                    <input type="text" id="orderSearch" class="form-control select-table-inline" placeholder="Search Order No. / Destination..." onkeyup="filterOrders()">
-                    <button type="button" class="btn btn-sm btn-primary" onclick="addNewOrderMock()">+ Add New Order</button>
+
+                    <input
+                        type="text"
+                        id="orderSearch"
+                        class="form-control select-table-inline"
+                        placeholder="Search Order No. / Destination..."
+                        oninput="filterOrders()"
+                    >
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        onclick="openAddOrderModal()"
+                    >
+                        + Add New Order
+                    </button>
+
                 </div>
             </div>
 
+            <p id="loadingMessage">
+                Loading orders from database...
+            </p>
+
             <!-- Orders Table -->
             <div class="table-responsive">
+
                 <table class="table table-hover">
+
                     <thead>
                         <tr>
                             <th>Order No.</th>
@@ -71,152 +104,626 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
+
                     <tbody id="orders-table-body">
-                        <!-- Order 1 -->
-                        <tr class="order-row">
-                            <td><strong>ORD-20261013-001</strong></td>
-                            <td>Shunda Electronics / Tsing Yi Kerry Logistics Centre</td>
-                            <td>Fortress / Times Square Store, Causeway Bay</td>
-                            <td>Smart Home Appliances / 3.8 tons</td>
-                            <td>
-                                <strong>Chen Zhiqiang</strong><br>
-                                <small class="text-muted">TK 8892 (9811 2233)</small>
-                            </td>
-                            <td>Mainline In Transit</td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('Order Tracking:\nDispatch Time: 2026-10-13 09:15\nCurrent Location: Tsing Kwai Highway (Kowloon bound)\nEstimated Arrival: Today 15:30')">
-                                    Track Order
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Order 2: Pending Assignment -->
-                        <tr class="order-row" id="order-row-002">
-                            <td><strong>ORD-20261013-002</strong></td>
-                            <td>Lianchuang Precision / Kwai Chung Container Port Terminal 3 Logistics Park</td>
-                            <td>Tech Research Institute / Hong Kong Science Park, Sha Tin</td>
-                            <td>Precision Electronic Component Modules / 5.2 tons</td>
-                            <td class="assigned-driver-cell"><span class="text-muted">Unassigned</span></td>
-                            <td class="order-status-cell">Pending Driver Assignment</td>
-                            <td>
-                                <select class="form-select select-table-inline" onchange="assignOrderDriver('order-row-002', this.value)">
-                                    <option value="">Assign Driver...</option>
-                                    <option value="Li Changsheng (UY 3340)">Li Changsheng (Available)</option>
-                                    <option value="Zhang Jianguo (VF 7762)">Zhang Jianguo (Available)</option>
-                                </select>
-                            </td>
-                        </tr>
-
-                        <!-- Order 3: Completed -->
-                        <tr class="order-row">
-                            <td><strong>ORD-20261012-089</strong></td>
-                            <td>Jiajia Fresh / Tuen Mun River Trade Terminal Cold Chain Warehouse</td>
-                            <td>PARKnSHOP Supermarket / Choi Yuen Plaza Centre, Sheung Shui</td>
-                            <td>Low-Temperature Dairy & Frozen Ingredients / 2.8 tons</td>
-                            <td>
-                                <strong>Li Changsheng</strong><br>
-                                <small class="text-muted">UY 3340 (6244 5566)</small>
-                            </td>
-                            <td>Delivered & Signed</td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('Proof of Delivery Details:\nSigned by: PARKnSHOP Sheung Shui Receiving Team (Supervisor Wang)\nSignature Time: 2026-10-12 18:20\nVerification: Goods received in good condition.')">
-                                    e-Receipt
-                                </button>
-                            </td>
-                        </tr>
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
     </main>
 
-    <!-- Page Interactive Scripts -->
-    <script>
-        // Check for specified driver passed from Drivers.html on load
-        window.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const driverToAssign = urlParams.get('driver');
+    <!-- Add New Order Modal -->
+    <div id="addOrderModal" class="orders-modal">
 
-            if (driverToAssign) {
-                // Find pending order
-                const pendingRow = document.getElementById('order-row-002');
-                if (pendingRow) {
-                    const select = pendingRow.querySelector('select');
-                    if (select) {
-                        select.value = driverToAssign;
-                        // Smooth scroll to order and highlight
-                        pendingRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        select.style.border = '2px solid var(--primary)';
-                        select.focus();
-                    }
-                }
+        <div class="orders-modal-content">
+
+            <h3>Add New Order</h3>
+
+            <form id="addOrderForm">
+
+                <label>Order No.</label>
+                <input type="text" id="newOrderNo" required>
+
+                <label>Shipper</label>
+                <input type="text" id="newShipper" required>
+
+                <label>Origin</label>
+                <input type="text" id="newOrigin" required>
+
+                <label>Consignee</label>
+                <input type="text" id="newConsignee" required>
+
+                <label>Destination</label>
+                <input type="text" id="newDestination" required>
+
+                <label>Cargo</label>
+                <input type="text" id="newCargo" required>
+
+                <label>Weight (tons)</label>
+                <input type="number" id="newWeight"
+                       min="0.01" step="0.01" required>
+
+                <div class="orders-modal-actions">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="closeModal('addOrderModal')">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            id="saveOrderButton"
+                            class="btn btn-primary">
+                        Save Order
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="orders-modal">
+
+        <div class="orders-modal-content">
+
+            <h3>Order Details</h3>
+
+            <div id="orderDetailsContent"></div>
+
+            <div class="orders-modal-actions">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closeModal('orderDetailsModal')">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <style>
+        .orders-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0,0,0,0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .orders-modal.show {
+            display: flex;
+        }
+
+        .orders-modal-content {
+            background: white;
+            padding: 25px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 10px;
+        }
+
+        .orders-modal-content h3 {
+            margin-bottom: 20px;
+        }
+
+        .orders-modal-content label {
+            display: block;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .orders-modal-content input {
+            width: 100%;
+            padding: 9px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .orders-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Order Details Layout */
+        .order-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .order-detail-item {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .order-detail-item strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .order-detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media(max-width:600px) {
+            .order-details-grid {
+                grid-template-columns: 1fr;
             }
+
+            .order-detail-item.full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+
+    <!-- JavaScript -->
+    <script>
+
+        let ordersData = [];
+
+        // Load orders when page opens
+        window.addEventListener('DOMContentLoaded', () => {
+
+            document.getElementById('currentDate').textContent =
+                new Date().toISOString().slice(0, 10);
+
+            loadOrders();
+
         });
 
-        function assignOrderDriver(rowId, driverInfo) {
-            if (!driverInfo) return;
 
-            const row = document.getElementById(rowId);
-            row.querySelector('.assigned-driver-cell').innerHTML = `<strong>${driverInfo}</strong>`;
-            row.querySelector('.order-status-cell').innerHTML = `Assigned (Awaiting Departure)`;
-            
-            const actionTd = row.lastElementChild;
-            actionTd.innerHTML = `<button class="btn btn-sm btn-outline-danger" onclick="cancelOrderAssignment('${rowId}')">Cancel Assignment</button>`;
+        // Get orders from MongoDB
+        async function loadOrders() {
 
-            alert("Order successfully assigned to: " + driverInfo + ", status updated to 'Assigned'.");
-        }
-
-        function cancelOrderAssignment(rowId) {
-            const row = document.getElementById(rowId);
-            row.querySelector('.assigned-driver-cell').innerHTML = `Unassigned`;
-            row.querySelector('.order-status-cell').innerHTML = `Pending Driver Assignment`;
-            
-            const actionTd = row.lastElementChild;
-            actionTd.innerHTML = `
-                <select class="form-select select-table-inline" onchange="assignOrderDriver('${rowId}', this.value)">
-                    <option value="">Assign Driver...</option>
-                    <option value="Li Changsheng (UY 3340)">Li Changsheng (Available)</option>
-                    <option value="Zhang Jianguo (VF 7762)">Zhang Jianguo (Available)</option>
-                </select>
-            `;
-        }
-
-        function addNewOrderMock() {
             const tbody = document.getElementById('orders-table-body');
-            const rand = Math.floor(100 + Math.random() * 900);
-            const newId = `ORD-20261013-${rand}`;
-            const rowId = `order-row-${rand}`;
+            const loadingMessage = document.getElementById('loadingMessage');
 
-            const tr = document.createElement('tr');
-            tr.className = "order-row";
-            tr.id = rowId;
-            tr.innerHTML = `
-                <td><strong>${newId}</strong></td>
-                <td>Hong Kong International Airport SuperTerminal 1 (Hactl)</td>
-                <td>Chai Wan New Trend Plaza Logistics Centre</td>
-                <td>Air Import Urgent Freight / 2.3 tons</td>
-                <td class="assigned-driver-cell"><span class="text-muted">Unassigned</span></td>
-                <td class="order-status-cell"><span class="status-badge bg-warning">Pending Driver Assignment</span></td>
-                <td>
-                    <select class="form-select select-table-inline" onchange="assignOrderDriver('${rowId}', this.value)">
-                        <option value="">Assign Driver...</option>
-                        <option value="Li Changsheng (UY 3340)">Li Changsheng (Available)</option>
-                        <option value="Zhang Jianguo (VF 7762)">Zhang Jianguo (Available)</option>
-                    </select>
-                </td>
-            `;
-            tbody.prepend(tr);
-            alert("Successfully created local Hong Kong order: " + newId);
+            try {
+
+                loadingMessage.textContent = 'Loading orders from database...';
+
+                const response = await fetch('/api/orders');
+
+                if (!response.ok) {
+                    throw new Error('Failed to retrieve orders');
+                }
+
+                const orders = await response.json();
+
+                if (!Array.isArray(orders)) {
+                    throw new Error('Invalid order data received');
+                }
+
+                ordersData = orders;
+
+                displayOrders(ordersData);
+
+                loadingMessage.textContent =
+                    `Successfully loaded ${orders.length} orders.`;
+
+            } catch (err) {
+
+                console.error('Error loading orders:', err);
+
+                loadingMessage.textContent =
+                    'Unable to load orders. Please check server connection.';
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            Error loading orders from database.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
         }
 
-        function filterOrders() {
-            const input = document.getElementById('orderSearch').value.toLowerCase();
-            document.querySelectorAll('#orders-table-body .order-row').forEach(row => {
-                const text = row.innerText.toLowerCase();
-                row.style.display = text.includes(input) ? '' : 'none';
+
+        // Prevent HTML injection
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+
+        }
+
+
+        // Display orders
+        function displayOrders(orders) {
+
+            const tbody = document.getElementById('orders-table-body');
+
+            tbody.innerHTML = '';
+
+            if (orders.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">No orders found.</td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+            orders.forEach(order => {
+
+                const tr = document.createElement('tr');
+
+                tr.className = 'order-row';
+
+                // Driver information
+                let driverHTML = '<span class="text-muted">Unassigned</span>';
+
+                if (order.driver) {
+
+                    driverHTML = `
+                        <strong>${escapeHTML(order.driver.name)}</strong>
+                        <br>
+                        <small class="text-muted">
+                            ${escapeHTML(order.driver.vehicle)}
+                            (${escapeHTML(order.driver.phone)})
+                        </small>
+                    `;
+
+                }
+
+                // Actions
+                let actionHTML = `
+                    <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        onclick="viewOrderDetails('${escapeHTML(order._id)}')">
+                        View Details
+                    </button>
+                `;
+
+                if (
+                    order.status === 'Pending Driver Assignment' &&
+                    !order.driver
+                ) {
+
+                    actionHTML += `
+                        <br><br>
+                        <span class="text-muted">Awaiting Assignment</span>
+                        <br><br>
+                        <button type="button"
+                            class="btn btn-sm btn-danger"
+                            onclick="deleteOrder('${escapeHTML(order._id)}')">
+                            Delete Order
+                        </button>
+                    `;
+
+                }
+
+                tr.innerHTML = `
+                    <td>
+                        <strong>${escapeHTML(order.orderNo)}</strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(order.shipper)}
+                        /
+                        ${escapeHTML(order.origin)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(order.consignee)}
+                        /
+                        ${escapeHTML(order.destination)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(order.cargo)}
+                        /
+                        ${escapeHTML(order.weight)} tons
+                    </td>
+
+                    <td>${driverHTML}</td>
+
+                    <td>${escapeHTML(order.status)}</td>
+
+                    <td>${actionHTML}</td>
+                `;
+
+                tbody.appendChild(tr);
+
             });
+
+            filterOrders();
+
         }
+
+
+        // Search and filter
+        function filterOrders() {
+
+            const input = document
+                .getElementById('orderSearch')
+                .value
+                .toLowerCase();
+
+            document.querySelectorAll(
+                '#orders-table-body .order-row'
+            ).forEach(row => {
+
+                const text = row.innerText.toLowerCase();
+
+                row.style.display =
+                    text.includes(input) ? '' : 'none';
+
+            });
+
+        }
+
+
+        function findOrder(orderId) {
+
+            return ordersData.find(
+                order => String(order._id) === String(orderId)
+            );
+
+        }
+
+
+        // Modal functions
+        function openModal(modalId) {
+
+            document.getElementById(modalId).classList.add('show');
+
+        }
+
+
+        function closeModal(modalId) {
+
+            document.getElementById(modalId).classList.remove('show');
+
+        }
+
+
+        function openAddOrderModal() {
+
+            document.getElementById('addOrderForm').reset();
+
+            openModal('addOrderModal');
+
+        }
+
+
+        // Add new order to MongoDB
+        document.getElementById('addOrderForm')
+            .addEventListener('submit', async function(event) {
+
+                event.preventDefault();
+
+                const button = document.getElementById('saveOrderButton');
+
+                const newOrder = {
+
+                    orderNo: document.getElementById('newOrderNo').value.trim(),
+
+                    shipper: document.getElementById('newShipper').value.trim(),
+
+                    origin: document.getElementById('newOrigin').value.trim(),
+
+                    consignee: document.getElementById('newConsignee').value.trim(),
+
+                    destination: document.getElementById('newDestination').value.trim(),
+
+                    cargo: document.getElementById('newCargo').value.trim(),
+
+                    weight: Number(document.getElementById('newWeight').value)
+
+                };
+
+                try {
+
+                    button.disabled = true;
+                    button.textContent = 'Saving...';
+
+                    const response = await fetch('/api/orders', {
+
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify(newOrder)
+
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message || 'Unable to create order.');
+                    }
+
+                    alert('Order created successfully.');
+
+                    closeModal('addOrderModal');
+
+                    document.getElementById('addOrderForm').reset();
+
+                    await loadOrders();
+
+                } catch (err) {
+
+                    console.error(err);
+
+                    alert(err.message || 'Error creating order.');
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = 'Save Order';
+
+                }
+
+            });
+
+
+        // View order details
+        function viewOrderDetails(orderId) {
+
+            const order = findOrder(orderId);
+
+            if (!order) {
+                alert('Order not found. Please refresh the page.');
+                return;
+            }
+
+            const driver = order.driver
+                ? escapeHTML(order.driver.name)
+                : 'Unassigned';
+
+            document.getElementById('orderDetailsContent').innerHTML = `
+
+                <div class="order-details-grid">
+
+                    <div class="order-detail-item">
+                        <strong>Order No.</strong>
+                        ${escapeHTML(order.orderNo)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Status</strong>
+                        ${escapeHTML(order.status)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Shipper</strong>
+                        ${escapeHTML(order.shipper)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Consignee</strong>
+                        ${escapeHTML(order.consignee)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Origin</strong>
+                        ${escapeHTML(order.origin)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Destination</strong>
+                        ${escapeHTML(order.destination)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Cargo</strong>
+                        ${escapeHTML(order.cargo)}
+                    </div>
+
+                    <div class="order-detail-item">
+                        <strong>Weight</strong>
+                        ${escapeHTML(order.weight)} tons
+                    </div>
+
+                    <div class="order-detail-item full-width">
+                        <strong>Assigned Driver</strong>
+                        ${driver}
+                    </div>
+
+                </div>
+
+            `;
+
+            openModal('orderDetailsModal');
+
+        }
+
+        // Delete pending, unassigned order
+        async function deleteOrder(orderId) {
+
+            const order = findOrder(orderId);
+
+            if (!order) {
+                alert('Order not found. Please refresh the page.');
+                return;
+            }
+
+            if (
+                order.status !== 'Pending Driver Assignment' ||
+                order.driver
+            ) {
+                alert('Only pending orders without an assigned driver can be deleted.');
+                return;
+            }
+
+            const confirmed = confirm(
+                `Are you sure you want to delete Order ${order.orderNo}?`
+            );
+
+            if (!confirmed) return;
+
+            try {
+
+                const response = await fetch(
+                    `/api/orders/${encodeURIComponent(orderId)}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+                const responseText = await response.text();
+
+                let result;
+
+                try {
+                    result = JSON.parse(responseText);
+                } catch (jsonError) {
+                    throw new Error(
+                        `Server returned HTML or invalid JSON. HTTP Status: ${response.status}. Check Console.`
+                    );
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || 'Unable to delete order.'
+                    );
+                }
+
+                alert('Order deleted successfully.');
+
+                await loadOrders();
+
+            } catch (err) {
+                alert(err.message);
+            }
+
+        }
+
     </script>
 </body>
 </html>

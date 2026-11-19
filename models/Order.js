@@ -54,6 +54,16 @@ const orderSchema = new mongoose.Schema({
             'Terminated'
         ],
         default: 'Pending Driver Assignment'
+    },
+
+    terminationReason: {
+    type: String,
+    default: ''
+    },
+
+    additionalNotes: {
+    type: String,
+    default: ''
     }
 });
 module.exports = mongoose.model('Order', orderSchema);
