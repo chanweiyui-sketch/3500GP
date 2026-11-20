@@ -1,26 +1,27 @@
-/* =====================================================
-   LOGISTICS MANAGEMENT SYSTEM (LMS)
-   企業級物流運營管理系統 - 全站共用 CSS
-   ===================================================== */
-
 /* 1. 設計變數與全域設定 */
 :root {
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    /* 主色調 */
     --primary: #2457c5;         /* 主色調：深藍 */
-    --primary-dark: #193d87;
-    --primary-light: #edf3ff;
+    --primary-dark: #193d87;    /* 主色深色：Hover、強調 */
+    --primary-light: #edf3ff;   /* 主色淺色：淺藍背景 */
+
+    /* 狀態色 */
     --success: #16845b;         /* 成功綠色：空閒、已簽收 */
-    --success-light: #e5f7ef;
-    --danger: #d64545;          /* 警示紅色 */
+    --success-light: #e5f7ef;   /* 成功淺色：淺綠背景 */
+    --danger: #d64545;          /* 警示紅色：錯誤、取消 */
     --warning: #f2b544;         /* 警告黃色：待指派 */
-    --warning-light: #fff4d5;
-    --text: #1e293b;
-    --muted: #718096;
-    --background: #f3f6fb;
-    --surface: #ffffff;
-    --border: #e2e8f0;
-    --radius: 0px;
-    --transition: 0.2s ease;
+    --warning-light: #fff4d5;   /* 警告淺色：淺黃背景 */
+
+    /* 文字與介面背景 */
+    --text: #1e293b;            /* 主要文字 */
+    --muted: #718096;           /* 次要／輔助文字 */
+    --background: #f3f6fb;      /* 頁面底色 */
+    --surface: #ffffff;         /* 卡片／區塊背景 */
+    --border: #e2e8f0;          /* 邊框與分隔線 */
+
+    /* 樣式與動效 */
+    --radius: 0px;              /* 圓角大小 */
+    --transition: 0.2s ease;    /* 預設過渡動效 */
 }
 
 * {
@@ -137,10 +138,7 @@ button:disabled {
     background: var(--surface);
     border: 1px solid rgba(226, 232, 240, 0.85);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
 }
-
-.shadow-sm { box-shadow: var(--shadow); }
 
 .panel {
     padding: 24px;
@@ -175,7 +173,7 @@ button:disabled {
     background: #fff;
     border: 1px solid #d6deea;
     border-radius: 0;
-    transition: border-color var(--transition), box-shadow var(--transition);
+    transition: border-color var(--transition);
 }
 
 .form-control::placeholder {
@@ -186,7 +184,6 @@ button:disabled {
 .form-select:focus {
     border-color: var(--primary);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(36, 87, 197, 0.12);
 }
 
 .select-table-inline {
@@ -375,7 +372,6 @@ body:has(.login-card) {
     background: #fff;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 18px;
-    box-shadow: 0 24px 70px rgba(7, 24, 56, 0.25);
 }
 
 .login-title {
@@ -428,7 +424,6 @@ body:has(.login-card) {
     padding: 24px 14px;
     color: #fff;
     background: #17366c;
-    box-shadow: none;
     box-sizing: border-box;
 }
 
@@ -493,7 +488,6 @@ body:has(.login-card) {
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 0;
-    box-shadow: none;
 }
 
 /* 表格容器確保在內容過長時能內部橫向捲動，而不是被側邊欄吃掉 */
@@ -603,7 +597,6 @@ body:has(.login-card) {
     padding: 6px;
     background: #fff;
     border: 1px solid var(--border);
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
     display: none;
 }
 
@@ -672,7 +665,6 @@ body:has(.login-card) {
     max-height: calc(100vh - 48px);
     background: #fff;
     border: 1px solid var(--border);
-    box-shadow: 0 30px 80px rgba(9, 22, 48, 0.35);
     animation: lms-rise 0.2s ease-out;
 }
 
@@ -814,7 +806,7 @@ body.lms-no-scroll { overflow: hidden; }
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
-    transition: box-shadow var(--transition), border-color var(--transition);
+    transition: border-color var(--transition);
 }
 
 .lms-reason input:checked {
