@@ -1,27 +1,19 @@
-/* 1. 設計變數與全域設定 */
 :root {
-    /* 主色調 */
-    --primary: #2457c5;         /* 主色調：深藍 */
-    --primary-dark: #193d87;    /* 主色深色：Hover、強調 */
-    --primary-light: #edf3ff;   /* 主色淺色：淺藍背景 */
-
-    /* 狀態色 */
-    --success: #16845b;         /* 成功綠色：空閒、已簽收 */
-    --success-light: #e5f7ef;   /* 成功淺色：淺綠背景 */
-    --danger: #d64545;          /* 警示紅色：錯誤、取消 */
-    --warning: #f2b544;         /* 警告黃色：待指派 */
-    --warning-light: #fff4d5;   /* 警告淺色：淺黃背景 */
-
-    /* 文字與介面背景 */
-    --text: #1e293b;            /* 主要文字 */
-    --muted: #718096;           /* 次要／輔助文字 */
-    --background: #f3f6fb;      /* 頁面底色 */
-    --surface: #ffffff;         /* 卡片／區塊背景 */
-    --border: #e2e8f0;          /* 邊框與分隔線 */
-
-    /* 樣式與動效 */
-    --radius: 0px;              /* 圓角大小 */
-    --transition: 0.2s ease;    /* 預設過渡動效 */
+    --primary: #2457c5;
+    --primary-dark: #193d87;
+    --primary-light: #edf3ff;
+    --success: #16845b;
+    --success-light: #e5f7ef;
+    --danger: #d64545;
+    --warning: #f2b544;
+    --warning-light: #fff4d5;
+    --text: #1e293b;
+    --muted: #718096;
+    --background: #f3f6fb;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --radius: 0px;
+    --transition: 0.2s ease;
 }
 
 * {
@@ -53,7 +45,6 @@ h2 { font-size: 24px; }
 h3 { font-size: 22px; }
 h5 { font-size: 18px; }
 p  { margin-top: 0; }
-
 a {
     color: var(--primary);
     text-decoration: none;
@@ -77,17 +68,10 @@ button:disabled {
     outline-offset: 3px;
 }
 
-/* 2. 佈局與通用排版 */
 .container {
     width: min(1200px, calc(100% - 48px));
     margin-right: auto;
     margin-left: auto;
-}
-
-.table-responsive {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
 }
 
 .py-5 { padding-top: 40px; padding-bottom: 40px; }
@@ -100,26 +84,21 @@ button:disabled {
 .me-2 { margin-right: 8px; }
 .me-3 { margin-right: 16px; }
 .m-0  { margin: 0; }
-
 .d-flex { display: flex; }
 .justify-content-between { justify-content: space-between; }
 .align-items-center { align-items: center; }
 .flex-wrap { flex-wrap: wrap; }
 .gap-2 { gap: 8px; }
 .gap-3 { gap: 16px; }
-
 .w-100 { width: 100%; }
 .fw-bold { font-weight: 700; }
 .text-center { text-align: center; }
-
 .text-muted   { color: var(--muted); }
 .text-primary { color: var(--primary); }
 .text-success { color: var(--success); }
 .text-danger  { color: var(--danger); }
 .text-warning { color: #f0b429; }
 .text-white   { color: #fff; }
-
-/* 無障礙工具類：視覺上隱藏，但仍可被螢幕閱讀器讀取 */
 .visually-hidden {
     position: absolute !important;
     width: 1px;
@@ -132,7 +111,6 @@ button:disabled {
     border: 0;
 }
 
-/* 3. 卡片與面板元件 */
 .card,
 .panel {
     background: var(--surface);
@@ -153,8 +131,6 @@ button:disabled {
 }
 
 .panel p { margin-bottom: 0; }
-
-/* 4. 表單與輸入元件 */
 .form-label {
     display: block;
     margin-bottom: 8px;
@@ -194,7 +170,6 @@ button:disabled {
     font-size: 13px;
 }
 
-/* 5. 按鈕系統 */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -222,13 +197,10 @@ button:disabled {
 .btn-success:hover { background: #106b49; }
 .btn-secondary { color: #fff; background: #718096; border-color: #718096; }
 .btn-danger    { color: #fff; background: var(--danger); border-color: var(--danger); }
-
 .btn-outline-primary { color: var(--primary); background: #fff; border-color: #b8c9ed; }
 .btn-outline-primary:hover { color: #fff; background: var(--primary); border-color: var(--primary); }
-
 .btn-outline-danger { color: var(--danger); background: #fff; border-color: #f0b8b8; }
 .btn-outline-danger:hover { color: #fff; background: var(--danger); border-color: var(--danger); }
-
 .btn-sm {
     min-height: 32px;
     padding: 6px 12px;
@@ -258,7 +230,6 @@ button:disabled {
     border-color: #718096;
 }
 
-/* 6. 表格樣式 */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -294,7 +265,6 @@ table {
     background: #f5f8ff;
 }
 
-/* 7. 狀態標籤徽章 */
 .status-badge,
 .badge {
     display: inline-block;
@@ -308,20 +278,14 @@ table {
 
 .bg-warning { background: var(--warning-light); }
 .status-badge.bg-warning { color: #855900; }
-
 .bg-primary { background: var(--primary); }
 .status-badge.bg-primary, .badge.bg-primary { color: #fff; }
-
 .bg-success { background: var(--success-light); }
 .badge.bg-success { color: #126847; }
 .bg-secondary { background: #e2e8f0; color: #475569; }
-
-/* 補充：.status-badge 搭配 bg-success / bg-danger / bg-secondary 時的文字對比色 */
 .status-badge.bg-success   { color: #126847; }
 .status-badge.bg-danger    { color: #a32b2b; background: #fdecec; }
 .status-badge.bg-secondary { color: #475569; }
-
-/* 8. 儀表板 4 欄網格 */
 .row {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -354,7 +318,6 @@ table {
     }
 }
 
-/* 9. 登入頁樣式 */
 body:has(.login-card) {
     display: flex;
     align-items: center;
@@ -409,9 +372,6 @@ body:has(.login-card) {
     display: none;
 }
 
-/* =====================================================
-   10. 管理後台側邊欄與視圖修復
-   ===================================================== */
 .sidebar {
     position: fixed;
     z-index: 1000;
@@ -468,13 +428,12 @@ body:has(.login-card) {
     text-align: center;
 }
 
-/* ★ 關鍵修復：主內容區強制預留側邊欄寬度，並確保可正確橫向滾動 */
 .main-content {
     min-height: 100vh;
-    margin-left: 250px;       /* 確保不被遮擋 */
+    margin-left: 250px;
     padding: 28px;
     box-sizing: border-box;
-    width: calc(100% - 250px); /* 限制寬度在剩餘視窗內 */
+    width: calc(100% - 250px);
     overflow-x: hidden;
 }
 
@@ -490,7 +449,6 @@ body:has(.login-card) {
     border-radius: 0;
 }
 
-/* 表格容器確保在內容過長時能內部橫向捲動，而不是被側邊欄吃掉 */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -498,14 +456,10 @@ body:has(.login-card) {
 }
 
 .table-responsive table {
-    min-width: 850px; /* ★ 確保表格列不會被擠壓折疊，能完整展示工號、姓名等欄位 */
+    min-width: 850px;
 }
 
-/* =====================================================
-   12. 響應式斷點優化
-   ===================================================== */
 @media (max-width: 992px) {
-    /* 平板/窄螢幕下微調寬度 */
     .sidebar {
         width: 200px;
     }
@@ -517,7 +471,6 @@ body:has(.login-card) {
 }
 
 @media (max-width: 768px) {
-    /* 手機直向模式：側邊欄轉為頂部橫向排列 */
     .sidebar {
         position: relative;
         width: 100%;
@@ -542,10 +495,6 @@ body:has(.login-card) {
     }
 }
 
-/* =====================================================
-   13. 元件：按鈕組與下拉選單
-   用途：表格操作欄的「主動作 + 更多動作」組合按鈕
-   ===================================================== */
 .lms-btn-group {
     display: inline-flex;
     align-items: stretch;
@@ -574,7 +523,6 @@ body:has(.login-card) {
     font-size: 0;
 }
 
-/* 下拉箭頭：純 CSS 三角形，不依賴任何圖標字體 */
 .lms-caret::after {
     content: "";
     width: 0;
@@ -589,7 +537,6 @@ body:has(.login-card) {
     transform: rotate(180deg);
 }
 
-/* 選單本體：固定定位，掛在 body 下可避免被表格 overflow 裁切 */
 .lms-menu {
     position: fixed;
     z-index: 1300;
@@ -626,17 +573,11 @@ body:has(.login-card) {
 }
 
 .lms-menu-item.is-danger { color: var(--danger); }
-
 .lms-menu-item.is-danger:hover {
     color: #b33636;
     background: #fdecec;
 }
 
-/* =====================================================
-   14. 元件：彈窗（Modal）
-   用法：.lms-modal > .lms-modal-backdrop + .lms-modal-dialog
-        .lms-modal 預設 hidden，移除 hidden 即顯示
-   ===================================================== */
 .lms-modal {
     position: fixed;
     inset: 0;
@@ -648,7 +589,6 @@ body:has(.login-card) {
 }
 
 .lms-modal[hidden] { display: none; }
-
 .lms-modal-backdrop {
     position: absolute;
     inset: 0;
@@ -719,7 +659,6 @@ body:has(.login-card) {
     border-top: 1px solid var(--border);
 }
 
-/* 彈窗內的資訊摘要塊（標籤 + 數值） */
 .lms-modal-info {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -748,14 +687,7 @@ body:has(.login-card) {
     .lms-modal-info { grid-template-columns: 1fr; }
 }
 
-/* 彈窗開啟時鎖定背景捲動（由 JS 加在 body 上） */
 body.lms-no-scroll { overflow: hidden; }
-
-/* =====================================================
-   15. 元件：單選卡片（Radio Card）
-   用法：.lms-reason-grid > label.lms-reason > input[type=radio] + span
-        JS 於 change 時同步 .is-checked
-   ===================================================== */
 .lms-fieldset {
     padding: 0;
     margin: 0 0 18px;
@@ -820,10 +752,6 @@ body.lms-no-scroll { overflow: hidden; }
     border-color: var(--primary);
 }
 
-/* =====================================================
-   16. 元素動畫（搭配 13~15 區元件）
-   僅保留頁面實際使用的三組：下拉選單、彈窗遮罩、彈窗本體
-   ===================================================== */
 @keyframes lms-pop {
     from { opacity: 0; transform: translateY(-4px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -844,5 +772,153 @@ body.lms-no-scroll { overflow: hidden; }
     .lms-modal-backdrop,
     .lms-modal-dialog {
         animation: none !important;
+    }
+}
+
+.stats-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.dashboard-status {
+    font-size: 13px;
+    margin-top: 15px;
+    color: #6c757d;
+}
+
+.dashboard-status.error {
+    color: #dc3545;
+}
+
+.dashboard-status.success {
+    color: #198754;
+}
+
+.briefing-item {
+    line-height: 1.8;
+}
+
+.orders-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0,0,0,0.55);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.orders-modal.show {
+    display: flex;
+}
+.orders-modal-content {
+    background: white;
+    padding: 25px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 10px;
+}
+.orders-modal-content h3 {
+    margin-bottom: 20px;
+}
+.orders-modal-content label {
+    display: block;
+    font-weight: 600;
+    margin-top: 10px;
+}
+.orders-modal-content input {
+    width: 100%;
+    padding: 9px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+.orders-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+.order-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.order-detail-item {
+    background: #f5f5f5;
+    padding: 10px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+.order-detail-item strong {
+    display: block;
+    margin-bottom: 5px;
+}
+.order-detail-item.full-width {
+    grid-column: 1 / -1;
+}
+@media(max-width:600px) {
+    .order-details-grid {
+        grid-template-columns: 1fr;
+    }
+    .order-detail-item.full-width {
+        grid-column: auto;
+    }
+}
+
+.driver-search {
+    width: 260px;
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 13px;
+}
+.driver-count {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.driver-table {
+    min-width: 1150px;
+    font-size: 13.5px;
+}
+.driver-table th,
+.driver-table td {
+    padding: 12px;
+}
+.driver-table td {
+    vertical-align: middle;
+}
+.driver-table .btn {
+    white-space: nowrap;
+    margin: 2px;
+}
+.add-driver-form .form-control {
+    width: 100%;
+}
+#addDriverMessage,
+#editDriverMessage,
+#dispatchMessage,
+#terminateMessage {
+    margin-top: 10px;
+    font-size: 13px;
+}
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-width: 160px;
+}
+.action-buttons .btn {
+    font-size: 12px;
+}
+@media (max-width: 576px) {
+    .driver-search {
+        width: 100%;
     }
 }

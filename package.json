@@ -1,17 +1,16 @@
+
 {
   "name": "3500gp",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Logistics Management System - COMP 3500SEF Group Project",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/chanweiyui-sketch/3500GP.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {

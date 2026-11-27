@@ -4,77 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Logistics Operations Management System - Login</title>
-    <!-- 全站共用樣式表 -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <!-- 頁面中央登入卡片 -->
     <main class="login-card">
-        
-        <!-- 登入標題區 -->
         <div class="text-center mb-4">
             <h1 class="fw-bold login-title">Logistics Management System</h1>
         </div>
 
-        <!-- 登入表單：僅需帳號與密碼，無需選擇角色身份 -->
         <form id="login-form" onsubmit="handleLogin(event)">
-            
-            <!-- 1. 管理員 / 營運帳號輸入框 -->
             <div class="mb-3">
                 <label for="Username" class="form-label">Username</label>
-                <input
-                    type="text"
-                    id="Username"
-                    name="username"
-                    class="form-control"
-                    placeholder="Please enter your username"
-                    autocomplete="username"
-                    required
-                >
+                <input type="text" id="Username" name="username" class="form-control"
+                    placeholder="Please enter your username" autocomplete="username" required>
             </div>
 
-            <!-- 2. 登入密碼輸入框 -->
             <div class="mb-3">
                 <label for="Password" class="form-label">Password</label>
-                <input
-                    type="password"
-                    id="Password"
-                    name="password"
-                    class="form-control"
-                    placeholder="Please enter your password"
-                    autocomplete="current-password"
-                    required
-                >
+                <input type="password" id="Password" name="password" class="form-control"
+                    placeholder="Please enter your password" autocomplete="current-password" required>
             </div>
 
-            <!-- 3. 錯誤提示訊息（預設隱藏） -->
             <p id="login-error" class="login-error" role="alert" hidden>
                 Incorrect username or password; please re-enter!
             </p>
 
-            <!-- 4. 登入按鈕 -->
-            <button type="submit" class="btn btn-primary w-100">
-                login in
-            </button>
+            <button type="submit" class="btn btn-primary w-100">Log In</button>
         </form>
     </main>
 
-    <!-- 前端驗證與跳轉腳本 -->
     <script>
-        // 模擬企業內部管理帳號
         const validCredentials = {
-            admin: "admin",
+            admin: "admin"
         };
 
         function handleLogin(event) {
             event.preventDefault();
-
             const username = document.getElementById("Username").value.trim().toLowerCase();
             const password = document.getElementById("Password").value;
             const errorMessage = document.getElementById("login-error");
 
-            // 驗證帳號密碼，驗證成功後直接導向物流公司管理中台
             if (validCredentials[username] && validCredentials[username] === password) {
                 errorMessage.hidden = true;
                 window.location.href = "Dashboard.html";

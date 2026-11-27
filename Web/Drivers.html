@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,172 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Drivers & Fleet Status - Suda Logistics Management System</title>
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        .driver-search {
-            width: 260px;
-            min-height: 36px;
-            padding: 7px 12px;
-            font-size: 13px;
-        }
-
-        .driver-count {
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .driver-table {
-            min-width: 1150px;
-            font-size: 13.5px;
-        }
-
-        .driver-table th,
-        .driver-table td {
-            padding: 12px;
-        }
-
-        .driver-table td {
-            vertical-align: middle;
-        }
-
-        .driver-table .btn {
-            white-space: nowrap;
-            margin: 2px;
-        }
-
-        .add-driver-form .form-control {
-            width: 100%;
-        }
-
-        #addDriverMessage,
-        #editDriverMessage,
-        #dispatchMessage,
-        #terminateMessage {
-            margin-top: 10px;
-            font-size: 13px;
-        }
-
-        .action-buttons {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 3px;
-            min-width: 160px;
-        }
-
-        .action-buttons .btn {
-            font-size: 12px;
-        }
-
-        @media (max-width: 576px) {
-            .driver-search {
-                width: 100%;
-            }
-        }
-    </style>
 </head>
-
 <body>
-
-    <!-- Sidebar -->
+    
     <nav class="sidebar" aria-label="System Navigation">
-
         <div class="brand">
             <i class="fas fa-truck-fast" aria-hidden="true"></i>
             System Operations Center
         </div>
-
         <a href="Dashboard.html" class="nav-item">
             <i class="fas fa-gauge-high" aria-hidden="true"></i>
             Operations Overview
         </a>
-
         <a href="Orders.html" class="nav-item">
             <i class="fas fa-file-invoice" aria-hidden="true"></i>
             Orders & Status
         </a>
-
         <a href="Drivers.html" class="nav-item active">
             <i class="fas fa-truck" aria-hidden="true"></i>
             Drivers & Fleet Status
         </a>
-
         <a href="HomePage.html" class="nav-item text-warning mt-4">
             <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
             Log Out
         </a>
-
     </nav>
-
-
-    <!-- Main Content -->
+    
     <main class="main-content">
-
         <header class="top-bar">
-
             <div>
-                <h5 class="m-0 fw-bold">
-                    Fleet Duty Status Monitoring
-                </h5>
+                <h5 class="m-0 fw-bold">Fleet Duty Status Monitoring</h5>
             </div>
-
             <div class="d-flex align-items-center">
                 <span class="me-3">
                     <i class="fas fa-user-circle" aria-hidden="true"></i>
                     Dispatch Supervisor (Admin)
                 </span>
-
                 <span class="text-muted" id="currentDate"></span>
             </div>
-
         </header>
-
-
         <section class="panel">
-
-            <!-- Toolbar -->
+            
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
-
-                <h5 class="fw-bold m-0">
-                    Driver Profiles & Duty Status
-                </h5>
-
+                <h5 class="fw-bold m-0">Driver Profiles & Duty Status</h5>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                    <input
-                        type="text"
-                        id="driverSearch"
-                        class="form-control driver-search"
-                        placeholder="Search name / phone / vehicle plate..."
-                        aria-label="Search driver information"
-                        autocomplete="off">
-
+                    <input type="text" id="driverSearch" class="form-control driver-search" placeholder="Search name / phone / vehicle plate..." aria-label="Search driver information" autocomplete="off">
                     <span id="driverCount" class="driver-count"></span>
-
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-primary"
-                        id="addDriverBtn">
-                        + Add New Driver
-                    </button>
-
+                    <button type="button" class="btn btn-sm btn-primary" id="addDriverBtn">+ Add New Driver</button>
                 </div>
-
             </div>
-
-
-            <p id="loadingMessage">
-                Loading drivers from database...
-            </p>
-
-
-            <!-- Drivers Table -->
+            <p id="loadingMessage">Loading drivers from database...</p>
+            
             <div class="table-responsive">
-
                 <table class="table table-hover driver-table">
-
                     <thead>
                         <tr>
                             <th>Driver ID</th>
@@ -184,406 +70,216 @@
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
-
                     <tbody id="drivers-table-body"></tbody>
-
                 </table>
-
             </div>
-
         </section>
-
     </main>
-
-
-    <!-- Driver Actions Dropdown -->
-    <div
-        class="lms-menu"
-        id="driverMenu"
-        role="menu"
-        aria-label="Driver Actions">
+    
+    <div class="lms-menu" id="driverMenu" role="menu" aria-label="Driver Actions">
     </div>
-
-
-    <!-- Add New Driver Modal -->
+    
     <div class="lms-modal" id="addDriverModal" hidden>
-
         <div class="lms-modal-backdrop" data-add-close></div>
-
-        <div
-            class="lms-modal-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="addDriverTitle">
-
+        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="addDriverTitle">
             <header class="lms-modal-header">
-
                 <h5 id="addDriverTitle">Add New Driver</h5>
-
-                <button type="button" class="lms-modal-close"
-                    data-add-close aria-label="Close">×</button>
-
+                <button type="button" class="lms-modal-close" data-add-close aria-label="Close">×</button>
             </header>
-
             <div class="lms-modal-body">
-
                 <form id="addDriverForm" class="add-driver-form">
-
                     <div class="mb-3">
                         <label for="newDriverId" class="form-label">Driver ID</label>
-                        <input type="text" class="form-control"
-                            id="newDriverId" placeholder="e.g. DRV-005" required>
+                        <input type="text" class="form-control" id="newDriverId" placeholder="e.g. DRV-005" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="newDriverName" class="form-label">Driver Name</label>
-                        <input type="text" class="form-control"
-                            id="newDriverName" placeholder="Enter driver name" required>
+                        <input type="text" class="form-control" id="newDriverName" placeholder="Enter driver name" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="newDriverPhone" class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control"
-                            id="newDriverPhone" placeholder="e.g. 9123 4567" required>
+                        <input type="tel" class="form-control" id="newDriverPhone" placeholder="e.g. 9123 4567" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="newDriverVehicle" class="form-label">Vehicle Number</label>
-                        <input type="text" class="form-control"
-                            id="newDriverVehicle" placeholder="e.g. AB 1234" required>
+                        <input type="text" class="form-control" id="newDriverVehicle" placeholder="e.g. AB 1234" required>
                     </div>
-
                     <div class="mb-3">
-                        <label for="newDriverCapacity" class="form-label">
-                            Payload Capacity (tons)
-                        </label>
-                        <input type="number" class="form-control"
-                            id="newDriverCapacity" min="0.1" step="0.1"
-                            placeholder="e.g. 8" required>
+                        <label for="newDriverCapacity" class="form-label">Payload Capacity (tons)</label>
+                        <input type="number" class="form-control" id="newDriverCapacity" min="0.1" step="0.1" placeholder="e.g. 8" required>
                     </div>
-
                     <p id="addDriverMessage"></p>
-
                     <footer class="lms-modal-footer">
-
-                        <button type="button" class="btn btn-outline-secondary"
-                            data-add-close>Cancel</button>
-
-                        <button type="submit" class="btn btn-primary"
-                            id="saveDriverBtn">Save Driver</button>
-
+                        <button type="button" class="btn btn-outline-secondary" data-add-close>Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="saveDriverBtn">Save Driver</button>
                     </footer>
-
                 </form>
-
             </div>
-
         </div>
-
     </div>
-
-
-    <!-- Edit Driver Modal -->
+    
     <div class="lms-modal" id="editDriverModal" hidden>
-
         <div class="lms-modal-backdrop" data-edit-close></div>
-
-        <div class="lms-modal-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="editDriverTitle">
-
+        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="editDriverTitle">
             <header class="lms-modal-header">
-
                 <h5 id="editDriverTitle">Edit Driver Information</h5>
-
-                <button type="button" class="lms-modal-close"
-                    data-edit-close aria-label="Close">×</button>
-
+                <button type="button" class="lms-modal-close" data-edit-close aria-label="Close">×</button>
             </header>
-
             <div class="lms-modal-body">
-
                 <form id="editDriverForm">
-
                     <input type="hidden" id="editDriverMongoId">
-
                     <div class="mb-3">
                         <label for="editDriverId" class="form-label">Driver ID</label>
-                        <input type="text" class="form-control"
-                            id="editDriverId" required>
+                        <input type="text" class="form-control" id="editDriverId" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="editDriverName" class="form-label">Driver Name</label>
-                        <input type="text" class="form-control"
-                            id="editDriverName" required>
+                        <input type="text" class="form-control" id="editDriverName" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="editDriverPhone" class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control"
-                            id="editDriverPhone" required>
+                        <input type="tel" class="form-control" id="editDriverPhone" required>
                     </div>
-
                     <div class="mb-3">
                         <label for="editDriverVehicle" class="form-label">Vehicle Number</label>
-                        <input type="text" class="form-control"
-                            id="editDriverVehicle" required>
+                        <input type="text" class="form-control" id="editDriverVehicle" required>
                     </div>
-
                     <div class="mb-3">
-                        <label for="editDriverCapacity" class="form-label">
-                            Payload Capacity (tons)
-                        </label>
-                        <input type="number" class="form-control"
-                            id="editDriverCapacity" min="0.1"
-                            step="0.1" required>
+                        <label for="editDriverCapacity" class="form-label">Payload Capacity (tons)</label>
+                        <input type="number" class="form-control" id="editDriverCapacity" min="0.1" step="0.1" required>
                     </div>
-
                     <p id="editDriverMessage"></p>
-
                     <footer class="lms-modal-footer">
-
-                        <button type="button" class="btn btn-outline-secondary"
-                            data-edit-close>Cancel</button>
-
-                        <button type="submit" class="btn btn-primary"
-                            id="updateDriverBtn">Save Changes</button>
-
+                        <button type="button" class="btn btn-outline-secondary" data-edit-close>Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="updateDriverBtn">Save Changes</button>
                     </footer>
-
                 </form>
-
             </div>
-
         </div>
-
     </div>
-
-
-    <!-- Dispatch Driver Modal -->
+    
     <div class="lms-modal" id="dispatchModal" hidden>
-
         <div class="lms-modal-backdrop" data-dispatch-close></div>
-
-        <div class="lms-modal-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="dispatchTitle">
-
+        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="dispatchTitle">
             <header class="lms-modal-header">
-
                 <h5 id="dispatchTitle">Dispatch Driver</h5>
-
-                <button type="button" class="lms-modal-close"
-                    data-dispatch-close aria-label="Close">×</button>
-
+                <button type="button" class="lms-modal-close" data-dispatch-close aria-label="Close">×</button>
             </header>
-
             <div class="lms-modal-body">
-
                 <input type="hidden" id="dispatchDriverMongoId">
-
                 <div class="mb-3">
                     <label class="form-label">Selected Driver</label>
                     <strong id="dispatchDriverName">—</strong>
                 </div>
-
                 <div class="mb-3">
-                    <label for="dispatchOrderSelect" class="form-label">
-                        Select Pending Order
-                    </label>
-
+                    <label for="dispatchOrderSelect" class="form-label">Select Pending Order</label>
                     <select class="form-control" id="dispatchOrderSelect" required>
                         <option value="">Loading available orders...</option>
                     </select>
                 </div>
-
                 <p id="dispatchMessage"></p>
-
                 <footer class="lms-modal-footer">
-
-                    <button type="button" class="btn btn-outline-secondary"
-                        data-dispatch-close>Cancel</button>
-
-                    <button type="button" class="btn btn-success"
-                        id="confirmDispatchBtn">Confirm Dispatch</button>
-
+                    <button type="button" class="btn btn-outline-secondary" data-dispatch-close>Cancel</button>
+                    <button type="button" class="btn btn-success" id="confirmDispatchBtn">Confirm Dispatch</button>
                 </footer>
-
             </div>
-
         </div>
-
     </div>
-
-
-    <!-- Terminate Delivery Modal -->
+    
     <div class="lms-modal" id="terminateModal" hidden>
-
         <div class="lms-modal-backdrop" data-modal-close></div>
-
-        <div class="lms-modal-dialog" role="dialog"
-            aria-modal="true" aria-labelledby="terminateModalTitle">
-
+        <div class="lms-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="terminateModalTitle">
             <header class="lms-modal-header">
-
-                <h5 id="terminateModalTitle">
-                    Terminate Delivery — Reason Selection
-                </h5>
-
-                <button type="button" class="lms-modal-close"
-                    data-modal-close aria-label="Close">×</button>
-
+                <h5 id="terminateModalTitle">Terminate Delivery — Reason Selection</h5>
+                <button type="button" class="lms-modal-close" data-modal-close aria-label="Close">×</button>
             </header>
-
             <div class="lms-modal-body">
-
                 <input type="hidden" id="targetDriverId">
                 <input type="hidden" id="targetDriverName">
                 <input type="hidden" id="targetOrderId">
-
                 <div class="lms-modal-info">
-
                     <div>
                         <span>Driver</span>
                         <strong id="modalDriverName">—</strong>
                     </div>
-
                     <div>
                         <span>Order No.</span>
                         <strong id="modalOrderNo">—</strong>
                     </div>
-
                 </div>
-
                 <fieldset class="lms-fieldset">
-
-                    <legend class="form-label">
-                        Please select a reason for termination:
-                    </legend>
-
+                    <legend class="form-label">Please select a reason for termination:</legend>
                     <div class="lms-reason-grid" id="reasonGroup">
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Vehicle breakdown en route" checked>
+                            <input type="radio" name="terminateReason" value="Vehicle breakdown en route" checked>
                             <span>Vehicle breakdown en route</span>
                         </label>
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Traffic accident">
+                            <input type="radio" name="terminateReason" value="Traffic accident">
                             <span>Traffic accident</span>
                         </label>
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Abnormal cargo damage">
+                            <input type="radio" name="terminateReason" value="Abnormal cargo damage">
                             <span>Abnormal cargo damage</span>
                         </label>
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Customer requested cancellation en route">
+                            <input type="radio" name="terminateReason" value="Customer requested cancellation en route">
                             <span>Customer requested cancellation en route</span>
                         </label>
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Road closure, delivery unreachable">
+                            <input type="radio" name="terminateReason" value="Road closure, delivery unreachable">
                             <span>Road closure, delivery unreachable</span>
                         </label>
-
                         <label class="lms-reason">
-                            <input type="radio" name="terminateReason"
-                                value="Other reason">
+                            <input type="radio" name="terminateReason" value="Other reason">
                             <span>Other reason</span>
                         </label>
-
                     </div>
-
                 </fieldset>
-
                 <div class="mb-0">
-
-                    <label for="terminateRemark" class="form-label">
-                        Additional Notes (Optional):
-                    </label>
-
-                    <textarea class="form-control" id="terminateRemark"
-                        rows="3"
-                        placeholder="Please enter detailed explanation..."></textarea>
-
+                    <label for="terminateRemark" class="form-label">Additional Notes (Optional):</label>
+                    <textarea class="form-control" id="terminateRemark" rows="3" placeholder="Please enter detailed explanation..."></textarea>
                 </div>
-
                 <p id="terminateMessage"></p>
-
             </div>
-
             <footer class="lms-modal-footer">
-
-                <button type="button" class="btn btn-outline-secondary"
-                    data-modal-close>Cancel</button>
-
-                <button type="button" class="btn btn-danger"
-                    id="confirmTerminateBtn">Confirm Termination</button>
-
+                <button type="button" class="btn btn-outline-secondary" data-modal-close>Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmTerminateBtn">Confirm Termination</button>
             </footer>
-
         </div>
-
     </div>
-
-
-    <!-- JavaScript -->
+    
     <script>
     (function () {
-
         'use strict';
-
-        // ==========================================
-        // 1. HTML Elements and Data
-        // ==========================================
-
         const tbody = document.getElementById('drivers-table-body');
         const menu = document.getElementById('driverMenu');
-
         const modal = document.getElementById('terminateModal');
         const addModal = document.getElementById('addDriverModal');
         const editModal = document.getElementById('editDriverModal');
         const dispatchModal = document.getElementById('dispatchModal');
-
         const searchInput = document.getElementById('driverSearch');
         const countLabel = document.getElementById('driverCount');
         const loadingMessage = document.getElementById('loadingMessage');
-
         const addDriverBtn = document.getElementById('addDriverBtn');
         const addDriverForm = document.getElementById('addDriverForm');
         const addDriverMessage = document.getElementById('addDriverMessage');
         const saveDriverBtn = document.getElementById('saveDriverBtn');
-
         const editDriverForm = document.getElementById('editDriverForm');
         const editDriverMessage = document.getElementById('editDriverMessage');
         const updateDriverBtn = document.getElementById('updateDriverBtn');
-
         const dispatchOrderSelect = document.getElementById('dispatchOrderSelect');
         const dispatchMessage = document.getElementById('dispatchMessage');
         const confirmDispatchBtn = document.getElementById('confirmDispatchBtn');
-
         const reasonGroup = document.getElementById('reasonGroup');
         const confirmTerminateBtn = document.getElementById('confirmTerminateBtn');
         const terminateMessage = document.getElementById('terminateMessage');
-
         let drivers = [];
         let orders = [];
         let openMenuButton = null;
         let lastFocused = null;
 
-
-        // ==========================================
-        // 2. Helper Functions
-        // ==========================================
-
         function escapeHTML(value) {
-
             return String(value ?? '').replace(/[&<>"']/g, char => ({
                 '&': '&amp;',
                 '<': '&lt;',
@@ -591,135 +287,69 @@
                 '"': '&quot;',
                 "'": '&#39;'
             })[char]);
-
         }
-
 
         async function requestJSON(url, options = {}) {
-
             const response = await fetch(url, options);
             const responseText = await response.text();
-
             let result = {};
-
             try {
-
                 result = responseText ? JSON.parse(responseText) : {};
-
+            } catch (err) {
+                throw new Error('Invalid server response. HTTP ' + response.status);
             }
-            catch (err) {
-
-                throw new Error(
-                    'Invalid server response. HTTP ' + response.status
-                );
-
-            }
-
             if (!response.ok) {
-
-                throw new Error(
-                    result.error || result.message ||
-                    'Request failed. HTTP ' + response.status
-                );
-
+                throw new Error(result.error || result.message || 'Request failed. HTTP ' + response.status);
             }
-
             return result;
-
         }
-
 
         function getOrderById(orderId) {
-
             if (!orderId) return null;
-
             const id = String(orderId._id || orderId);
-
             return orders.find(order => order._id === id) || null;
-
         }
-
 
         function getOrderNumber(orderId) {
-
             const order = getOrderById(orderId);
-
             return order ? order.orderNo : null;
-
         }
-
 
         function getDriverByMongoId(id) {
-
             return drivers.find(driver => driver._id === id) || null;
-
         }
-
 
         function getRow(driverId) {
-
-            return tbody.querySelector(
-                '.driver-row[data-driver-id="' + CSS.escape(driverId) + '"]'
-            );
-
+            return tbody.querySelector('.driver-row[data-driver-id="' + CSS.escape(driverId) + '"]');
         }
-
 
         function closeModalElement(element) {
-
             element.hidden = true;
             document.body.classList.remove('lms-no-scroll');
-
         }
-
 
         function displayCurrentDate() {
-
             const today = new Date();
-
-            document.getElementById('currentDate').textContent =
-                today.getFullYear() + '-' +
-                String(today.getMonth() + 1).padStart(2, '0') + '-' +
-                String(today.getDate()).padStart(2, '0');
-
+            document.getElementById('currentDate').textContent = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
         }
 
-
-        // ==========================================
-        // 3. Load Drivers and Orders
-        // ==========================================
-
         async function loadDrivers() {
-
             loadingMessage.textContent = 'Loading drivers from database...';
-
             try {
-
                 const results = await Promise.all([
                     requestJSON('/api/drivers'),
                     requestJSON('/api/orders')
                 ]);
-
                 if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
                     throw new Error('Invalid driver or order data received.');
                 }
-
                 drivers = results[0];
                 orders = results[1];
-
                 displayDrivers();
-
-                loadingMessage.textContent =
-                    'Successfully loaded ' + drivers.length + ' drivers.';
-
-            }
-            catch (err) {
-
+                loadingMessage.textContent = 'Successfully loaded ' + drivers.length + ' drivers.';
+            } catch (err) {
                 console.error('Error loading drivers and orders:', err);
-
-                loadingMessage.textContent =
-                    'Unable to load drivers. Please check the server connection.';
-
+                loadingMessage.textContent = 'Unable to load drivers. Please check the server connection.';
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="8">
@@ -729,76 +359,41 @@
                         </td>
                     </tr>
                 `;
-
                 countLabel.textContent = '';
-
             }
-
         }
 
-
-        // ==========================================
-        // 4. Display Drivers
-        // ==========================================
-
         function displayDrivers() {
-
             tbody.innerHTML = '';
-
             if (drivers.length === 0) {
-
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="8">No drivers found.</td>
                     </tr>
                 `;
-
                 updateCount();
                 return;
-
             }
-
-
             drivers.forEach(function (driver) {
-
                 const tr = document.createElement('tr');
-
                 tr.className = 'driver-row';
-
                 tr.dataset.driverId = driver.driverId;
                 tr.dataset.mongoId = driver._id;
                 tr.dataset.driverName = driver.name;
-
                 const order = getOrderById(driver.currentOrder);
                 const orderNo = order ? order.orderNo : null;
-
                 tr.dataset.orderNo = orderNo || '';
                 tr.dataset.orderId = order ? order._id : '';
-
-
                 let statusText = driver.status;
-
                 if (driver.status === 'In Transit') {
-
                     statusText = 'In Transit (En Route)';
-
-                }
-                else if (driver.status === 'Available') {
-
+                } else if (driver.status === 'Available') {
                     statusText = 'Available / Standby (Assignable)';
-
-                }
-                else if (driver.status === 'Offline') {
-
+                } else if (driver.status === 'Offline') {
                     statusText = 'Offline / Scheduled Off';
-
                 }
-
-
                 let dispatchButton = '';
-
                 if (driver.status === 'Available' && !driver.currentOrder) {
-
                     dispatchButton = `
                         <button type="button"
                             class="btn btn-sm btn-success"
@@ -807,14 +402,9 @@
                             Dispatch
                         </button>
                     `;
-
                 }
-
-
                 let transitButton = '';
-
                 if (driver.status === 'In Transit') {
-
                     transitButton = `
                         <button type="button"
                             class="btn btn-sm btn-primary"
@@ -825,32 +415,22 @@
                             In Transit ▾
                         </button>
                     `;
-
                 }
-
-
                 let unavailableButton = '';
-
                 if (driver.status === 'Offline' || driver.status === 'Suspended') {
-
                     unavailableButton = `
                         <button type="button"
                             class="btn btn-sm btn-outline-secondary" disabled>
                             Unavailable
                         </button>
                     `;
-
                 }
-
-
                 const viewOrderButton = order ? `
                     <a href="Orders.html?orderId=${encodeURIComponent(order._id)}"
                         class="btn btn-sm btn-outline-primary">
                         View Order
                     </a>
                 ` : '';
-
-
                 tr.innerHTML = `
 
                     <td><strong>${escapeHTML(driver.driverId)}</strong></td>
@@ -901,563 +481,268 @@
                     </td>
 
                 `;
-
                 tbody.appendChild(tr);
-
             });
-
             filterDrivers();
-
         }
-
-
-        // ==========================================
-        // 5. Search Drivers
-        // ==========================================
 
         function filterDrivers() {
-
             const keyword = searchInput.value.trim().toLowerCase();
-
             const rows = tbody.querySelectorAll('.driver-row');
-
             rows.forEach(function (row) {
-
-                const matched =
-                    row.textContent.toLowerCase().includes(keyword);
-
+                const matched = row.textContent.toLowerCase().includes(keyword);
                 row.style.display = matched ? '' : 'none';
-
             });
-
             updateCount();
-
         }
-
 
         function updateCount() {
-
-            const rows = Array.from(
-                tbody.querySelectorAll('.driver-row')
-            );
-
-            const visible = rows.filter(
-                row => row.style.display !== 'none'
-            ).length;
-
-            countLabel.textContent =
-                'Showing ' + visible + ' / ' + rows.length + ' drivers';
-
+            const rows = Array.from(tbody.querySelectorAll('.driver-row'));
+            const visible = rows.filter(row => row.style.display !== 'none').length;
+            countLabel.textContent = 'Showing ' + visible + ' / ' + rows.length + ' drivers';
         }
-
-
         searchInput.addEventListener('input', filterDrivers);
-
-
-        // ==========================================
-        // 6. Add Driver
-        // ==========================================
-
         addDriverBtn.addEventListener('click', function () {
-
             addDriverForm.reset();
-
             addDriverMessage.textContent = '';
             addDriverMessage.style.color = '';
-
             addModal.hidden = false;
             document.body.classList.add('lms-no-scroll');
-
             document.getElementById('newDriverId').focus();
-
         });
 
-
         function closeAddModal() {
-
             closeModalElement(addModal);
-
         }
-
-
         addModal.addEventListener('click', function (event) {
-
             if (event.target.closest('[data-add-close]')) {
                 closeAddModal();
             }
-
         });
-
-
         addDriverForm.addEventListener('submit', async function (event) {
-
             event.preventDefault();
-
             const driverData = {
-
                 driverId: document.getElementById('newDriverId').value.trim(),
                 name: document.getElementById('newDriverName').value.trim(),
                 phone: document.getElementById('newDriverPhone').value.trim(),
                 vehicle: document.getElementById('newDriverVehicle').value.trim(),
-                capacity: Number(
-                    document.getElementById('newDriverCapacity').value
-                )
-
+                capacity: Number(document.getElementById('newDriverCapacity').value)
             };
-
-
-            if (
-                !driverData.driverId ||
-                !driverData.name ||
-                !driverData.phone ||
-                !driverData.vehicle ||
-                !Number.isFinite(driverData.capacity) ||
-                driverData.capacity <= 0
-            ) {
-
-                addDriverMessage.textContent =
-                    'Please enter valid information in all fields.';
-
+            if (!driverData.driverId || !driverData.name || !driverData.phone || !driverData.vehicle || !Number.isFinite(driverData.capacity) || driverData.capacity <= 0) {
+                addDriverMessage.textContent = 'Please enter valid information in all fields.';
                 addDriverMessage.style.color = 'red';
                 return;
-
             }
-
-
             saveDriverBtn.disabled = true;
             saveDriverBtn.textContent = 'Saving...';
-
             try {
-
                 await requestJSON('/api/drivers', {
-
                     method: 'POST',
-
                     headers: {
                         'Content-Type': 'application/json'
                     },
-
                     body: JSON.stringify(driverData)
-
                 });
-
-                addDriverMessage.textContent =
-                    'Driver created successfully!';
-
+                addDriverMessage.textContent = 'Driver created successfully!';
                 addDriverMessage.style.color = 'green';
-
                 addDriverForm.reset();
-
                 await loadDrivers();
-
                 setTimeout(closeAddModal, 800);
-
-            }
-            catch (err) {
-
+            } catch (err) {
                 console.error('Error creating driver:', err);
-
                 addDriverMessage.textContent = err.message;
                 addDriverMessage.style.color = 'red';
-
-            }
-            finally {
-
+            } finally {
                 saveDriverBtn.disabled = false;
                 saveDriverBtn.textContent = 'Save Driver';
-
             }
-
         });
 
-
-        // ==========================================
-        // 7. Edit Driver
-        // ==========================================
-
         function openEditModal(driver) {
-
             document.getElementById('editDriverMongoId').value = driver._id;
             document.getElementById('editDriverId').value = driver.driverId;
             document.getElementById('editDriverName').value = driver.name;
             document.getElementById('editDriverPhone').value = driver.phone;
             document.getElementById('editDriverVehicle').value = driver.vehicle;
             document.getElementById('editDriverCapacity').value = driver.capacity;
-
             editDriverMessage.textContent = '';
             editDriverMessage.style.color = '';
-
             editModal.hidden = false;
             document.body.classList.add('lms-no-scroll');
-
         }
-
 
         function closeEditModal() {
-
             closeModalElement(editModal);
-
         }
-
-
         editModal.addEventListener('click', function (event) {
-
             if (event.target.closest('[data-edit-close]')) {
                 closeEditModal();
             }
-
         });
-
-
         editDriverForm.addEventListener('submit', async function (event) {
-
             event.preventDefault();
-
             const id = document.getElementById('editDriverMongoId').value;
-
             const driverData = {
-
                 driverId: document.getElementById('editDriverId').value.trim(),
                 name: document.getElementById('editDriverName').value.trim(),
                 phone: document.getElementById('editDriverPhone').value.trim(),
                 vehicle: document.getElementById('editDriverVehicle').value.trim(),
-                capacity: Number(
-                    document.getElementById('editDriverCapacity').value
-                )
-
+                capacity: Number(document.getElementById('editDriverCapacity').value)
             };
-
-
-            if (
-                !id ||
-                !driverData.driverId ||
-                !driverData.name ||
-                !driverData.phone ||
-                !driverData.vehicle ||
-                !Number.isFinite(driverData.capacity) ||
-                driverData.capacity <= 0
-            ) {
-
-                editDriverMessage.textContent =
-                    'Please enter valid information.';
-
+            if (!id || !driverData.driverId || !driverData.name || !driverData.phone || !driverData.vehicle || !Number.isFinite(driverData.capacity) || driverData.capacity <= 0) {
+                editDriverMessage.textContent = 'Please enter valid information.';
                 editDriverMessage.style.color = 'red';
                 return;
-
             }
-
-
             updateDriverBtn.disabled = true;
             updateDriverBtn.textContent = 'Updating...';
-
             try {
-
                 await requestJSON('/api/drivers/' + encodeURIComponent(id), {
-
                     method: 'PUT',
-
                     headers: {
                         'Content-Type': 'application/json'
                     },
-
                     body: JSON.stringify(driverData)
-
                 });
-
-                editDriverMessage.textContent =
-                    'Driver updated successfully!';
-
+                editDriverMessage.textContent = 'Driver updated successfully!';
                 editDriverMessage.style.color = 'green';
-
                 await loadDrivers();
-
                 setTimeout(closeEditModal, 800);
-
-            }
-            catch (err) {
-
+            } catch (err) {
                 console.error('Error updating driver:', err);
-
                 editDriverMessage.textContent = err.message;
                 editDriverMessage.style.color = 'red';
-
-            }
-            finally {
-
+            } finally {
                 updateDriverBtn.disabled = false;
                 updateDriverBtn.textContent = 'Save Changes';
-
             }
-
         });
 
-
-        // ==========================================
-        // 8. Delete Driver
-        // ==========================================
-
         async function deleteDriver(id) {
-
             const driver = getDriverByMongoId(id);
-
             if (!driver) return;
-
-            const confirmed = confirm(
-                'Are you sure you want to delete driver ' +
-                driver.driverId + ' - ' + driver.name + '?'
-            );
-
+            const confirmed = confirm('Are you sure you want to delete driver ' + driver.driverId + ' - ' + driver.name + '?');
             if (!confirmed) return;
-
-
             try {
-
                 await requestJSON('/api/drivers/' + encodeURIComponent(id), {
-
                     method: 'DELETE'
-
                 });
-
                 alert('Driver deleted successfully.');
-
                 await loadDrivers();
-
-            }
-            catch (err) {
-
+            } catch (err) {
                 console.error('Error deleting driver:', err);
-
                 alert('Unable to delete driver: ' + err.message);
-
             }
-
         }
-
-
-        // ==========================================
-        // 9. Dispatch Driver
-        // ==========================================
 
         function openDispatchModal(driver) {
-
             if (driver.status !== 'Available' || driver.currentOrder) {
-
                 alert('This driver is not available for dispatch.');
                 return;
-
             }
-
             document.getElementById('dispatchDriverMongoId').value = driver._id;
-
-            document.getElementById('dispatchDriverName').textContent =
-                driver.name + ' (' + driver.driverId + ')';
-
+            document.getElementById('dispatchDriverName').textContent = driver.name + ' (' + driver.driverId + ')';
             dispatchMessage.textContent = '';
             dispatchMessage.style.color = '';
-
-            dispatchOrderSelect.innerHTML =
-                '<option value="">Select an order</option>';
-
-
+            dispatchOrderSelect.innerHTML = '<option value="">Select an order</option>';
             const pendingOrders = orders.filter(function (order) {
-
-                return (
-                    order.status === 'Pending Driver Assignment' &&
-                    !order.driver
-                );
-
+                return (order.status === 'Pending Driver Assignment' && !order.driver);
             });
-
-
             if (pendingOrders.length === 0) {
-
-                dispatchOrderSelect.innerHTML =
-                    '<option value="">No pending orders available</option>';
-
-            }
-            else {
-
+                dispatchOrderSelect.innerHTML = '<option value="">No pending orders available</option>';
+            } else {
                 pendingOrders.forEach(function (order) {
-
                     const option = document.createElement('option');
-
                     option.value = order._id;
                     option.textContent = order.orderNo + ' - ' + order.shipper;
-
                     dispatchOrderSelect.appendChild(option);
-
                 });
-
             }
-
-
             dispatchModal.hidden = false;
             document.body.classList.add('lms-no-scroll');
-
         }
-
 
         function closeDispatchModal() {
-
             closeModalElement(dispatchModal);
-
         }
-
-
         dispatchModal.addEventListener('click', function (event) {
-
             if (event.target.closest('[data-dispatch-close]')) {
                 closeDispatchModal();
             }
-
         });
-
-
         confirmDispatchBtn.addEventListener('click', async function () {
-
-            const driverId =
-                document.getElementById('dispatchDriverMongoId').value;
-
+            const driverId = document.getElementById('dispatchDriverMongoId').value;
             const orderId = dispatchOrderSelect.value;
-
             if (!orderId) {
-
-                dispatchMessage.textContent =
-                    'Please select an order first.';
-
+                dispatchMessage.textContent = 'Please select an order first.';
                 dispatchMessage.style.color = 'red';
                 return;
-
             }
-
-
             confirmDispatchBtn.disabled = true;
             confirmDispatchBtn.textContent = 'Dispatching...';
-
             try {
-
                 await requestJSON(
                     '/api/orders/' + encodeURIComponent(orderId) + '/assign',
                     {
-
                         method: 'PUT',
-
                         headers: {
                             'Content-Type': 'application/json'
                         },
-
                         body: JSON.stringify({
                             driverId: driverId
                         })
-
                     }
                 );
-
-                dispatchMessage.textContent =
-                    'Driver assigned successfully!';
-
+                dispatchMessage.textContent = 'Driver assigned successfully!';
                 dispatchMessage.style.color = 'green';
-
                 await loadDrivers();
-
                 setTimeout(closeDispatchModal, 800);
-
-            }
-            catch (err) {
-
+            } catch (err) {
                 console.error('Error dispatching driver:', err);
-
                 dispatchMessage.textContent = err.message;
                 dispatchMessage.style.color = 'red';
-
-            }
-            finally {
-
+            } finally {
                 confirmDispatchBtn.disabled = false;
                 confirmDispatchBtn.textContent = 'Confirm Dispatch';
-
             }
-
         });
-
-
-        // ==========================================
-        // 10. Driver Actions
-        // ==========================================
-
         tbody.addEventListener('click', function (event) {
-
             const button = event.target.closest('[data-action]');
-
             if (!button) return;
-
             const action = button.dataset.action;
             const id = button.dataset.id;
-
             if (action === 'edit') {
-
                 const driver = getDriverByMongoId(id);
-
                 if (driver) openEditModal(driver);
-
-            }
-            else if (action === 'delete') {
-
+            } else if (action === 'delete') {
                 deleteDriver(id);
-
-            }
-            else if (action === 'dispatch') {
-
+            } else if (action === 'dispatch') {
                 const driver = getDriverByMongoId(id);
-
                 if (driver) openDispatchModal(driver);
-
             }
-
         });
 
-
-        // ==========================================
-        // 11. Driver Actions Dropdown
-        // ==========================================
-
         function closeMenu() {
-
             if (!menu.classList.contains('is-open')) return;
-
             menu.classList.remove('is-open');
             menu.innerHTML = '';
-
             if (openMenuButton) {
-
                 openMenuButton.setAttribute('aria-expanded', 'false');
                 openMenuButton = null;
-
             }
-
         }
 
-
         function openMenu(button) {
-
             const driverId = button.getAttribute('data-driver-id');
             const row = getRow(driverId);
-
             if (!row) return;
-
             if (openMenuButton === button) {
-
                 closeMenu();
                 return;
-
             }
-
             closeMenu();
-
             const orderId = row.dataset.orderId;
-
             if (!orderId) return;
-
             menu.innerHTML = `
 
                 <a class="lms-menu-item"
@@ -1474,300 +759,154 @@
                 </button>
 
             `;
-
             menu.classList.add('is-open');
             openMenuButton = button;
-
             button.setAttribute('aria-expanded', 'true');
-
             const rect = button.getBoundingClientRect();
-
             const menuWidth = menu.offsetWidth;
             const menuHeight = menu.offsetHeight;
-
             const gap = 6;
             const margin = 12;
-
             let left = rect.right - menuWidth;
-
             left = Math.max(
                 margin,
                 Math.min(left, window.innerWidth - menuWidth - margin)
             );
-
             let top = rect.bottom + gap;
-
             if (top + menuHeight > window.innerHeight - margin) {
-
                 top = Math.max(
                     margin,
                     rect.top - menuHeight - gap
                 );
-
             }
-
             menu.style.left = left + 'px';
             menu.style.top = top + 'px';
-
         }
-
-
         menu.addEventListener('click', function (event) {
-
-            const action = event.target.closest(
-                '[data-action="terminate"]'
-            );
-
+            const action = event.target.closest('[data-action="terminate"]');
             if (!action || !openMenuButton) return;
-
-            const driverId =
-                openMenuButton.getAttribute('data-driver-id');
-
+            const driverId = openMenuButton.getAttribute('data-driver-id');
             const row = getRow(driverId);
-
             closeMenu();
-
             if (!row) return;
-
             openTerminateModal(
                 row.dataset.mongoId,
                 row.dataset.driverName,
                 row.dataset.orderId,
                 row.dataset.orderNo
             );
-
         });
-
-
         document.addEventListener('click', function (event) {
-
             const toggle = event.target.closest('[data-menu-toggle]');
-
             if (toggle) {
-
                 event.preventDefault();
                 openMenu(toggle);
                 return;
-
             }
-
             if (!event.target.closest('#driverMenu')) {
                 closeMenu();
             }
-
         });
-
-
         window.addEventListener('resize', closeMenu);
         window.addEventListener('scroll', closeMenu, true);
 
-
-        // ==========================================
-        // 12. Terminate Delivery
-        // ==========================================
-
         function syncReasonStyles() {
-
             reasonGroup.querySelectorAll('.lms-reason').forEach(function (label) {
-
                 const input = label.querySelector('input');
-
                 label.classList.toggle('is-checked', input.checked);
-
             });
-
         }
 
-
         function openTerminateModal(driverId, driverName, orderId, orderNo) {
-
             if (!orderId || !orderNo) {
-
                 alert('This driver has no active order.');
                 return;
-
             }
-
             lastFocused = document.activeElement;
-
             document.getElementById('targetDriverId').value = driverId;
             document.getElementById('targetDriverName').value = driverName;
             document.getElementById('targetOrderId').value = orderId;
-
             document.getElementById('modalDriverName').textContent = driverName;
             document.getElementById('modalOrderNo').textContent = orderNo;
-
-            reasonGroup.querySelector(
-                'input[name="terminateReason"]'
-            ).checked = true;
-
+            reasonGroup.querySelector('input[name="terminateReason"]').checked = true;
             document.getElementById('terminateRemark').value = '';
-
             terminateMessage.textContent = '';
             terminateMessage.style.color = '';
-
             syncReasonStyles();
-
             modal.hidden = false;
             document.body.classList.add('lms-no-scroll');
-
         }
 
-
         function closeTerminateModal() {
-
             if (modal.hidden) return;
-
             closeModalElement(modal);
-
             if (lastFocused && typeof lastFocused.focus === 'function') {
                 lastFocused.focus();
             }
-
             lastFocused = null;
-
         }
-
-
         modal.addEventListener('click', function (event) {
-
             if (event.target.closest('[data-modal-close]')) {
                 closeTerminateModal();
             }
-
         });
-
-
         reasonGroup.addEventListener('change', syncReasonStyles);
-
-
         confirmTerminateBtn.addEventListener('click', async function () {
-
-            const orderId =
-                document.getElementById('targetOrderId').value;
-
-            const reasonInput = reasonGroup.querySelector(
-                'input[name="terminateReason"]:checked'
-            );
-
+            const orderId = document.getElementById('targetOrderId').value;
+            const reasonInput = reasonGroup.querySelector('input[name="terminateReason"]:checked');
             const reason = reasonInput ? reasonInput.value : '';
-
-            const remark =
-                document.getElementById('terminateRemark').value.trim();
-
-
+            const remark = document.getElementById('terminateRemark').value.trim();
             if (!orderId || !reason) {
-
-                terminateMessage.textContent =
-                    'Missing order information or termination reason.';
-
+                terminateMessage.textContent = 'Missing order information or termination reason.';
                 terminateMessage.style.color = 'red';
                 return;
-
             }
-
-
             confirmTerminateBtn.disabled = true;
             confirmTerminateBtn.textContent = 'Processing...';
-
             try {
-
                 await requestJSON(
                     '/api/orders/' + encodeURIComponent(orderId) + '/terminate',
                     {
-
                         method: 'PUT',
-
                         headers: {
                             'Content-Type': 'application/json'
                         },
-
                         body: JSON.stringify({
-
                             reason: reason,
-
-                            // Backend accepts "notes".
                             notes: remark
-
                         })
-
                     }
                 );
-
-                terminateMessage.textContent =
-                    'Delivery terminated successfully!';
-
+                terminateMessage.textContent = 'Delivery terminated successfully!';
                 terminateMessage.style.color = 'green';
-
                 await loadDrivers();
-
                 setTimeout(closeTerminateModal, 800);
-
-            }
-            catch (err) {
-
+            } catch (err) {
                 console.error('Error terminating delivery:', err);
-
                 terminateMessage.textContent = err.message;
                 terminateMessage.style.color = 'red';
-
-            }
-            finally {
-
+            } finally {
                 confirmTerminateBtn.disabled = false;
                 confirmTerminateBtn.textContent = 'Confirm Termination';
-
             }
-
         });
-
-
-        // ==========================================
-        // 13. Keyboard Controls
-        // ==========================================
-
         document.addEventListener('keydown', function (event) {
-
             if (event.key !== 'Escape') return;
-
             if (!modal.hidden) {
-
                 closeTerminateModal();
-
-            }
-            else if (!addModal.hidden) {
-
+            } else if (!addModal.hidden) {
                 closeAddModal();
-
-            }
-            else if (!editModal.hidden) {
-
+            } else if (!editModal.hidden) {
                 closeEditModal();
-
-            }
-            else if (!dispatchModal.hidden) {
-
+            } else if (!dispatchModal.hidden) {
                 closeDispatchModal();
-
-            }
-            else {
-
+            } else {
                 closeMenu();
-
             }
-
         });
-
-
-        // ==========================================
-        // 14. Load Data When Page Opens
-        // ==========================================
-
         displayCurrentDate();
         loadDrivers();
-
     })();
     </script>
-
 </body>
 </html>
