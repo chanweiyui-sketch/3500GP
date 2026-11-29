@@ -4,23 +4,32 @@ const driverSchema = new mongoose.Schema({
     driverId: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        trim: true,
+        maxlength: [20, 'Driver ID must be 20 characters or fewer.']
     },
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true,
+        maxlength: [60, 'Driver name must be 60 characters or fewer.']
     },
     phone: {
         type: String,
-        required: true
+        required: true,
+        trim: true,
+        maxlength: [20, 'Phone number must be 20 characters or fewer.']
     },
     vehicle: {
         type: String,
-        required: true
+        required: true,
+        trim: true,
+        maxlength: [30, 'Vehicle number must be 30 characters or fewer.']
     },
     capacity: {
         type: Number,
-        required: true
+        required: true,
+        min: [0.01, 'Capacity must be greater than 0 tons.']
     },
     status: {
         type: String,

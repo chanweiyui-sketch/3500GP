@@ -133,6 +133,7 @@
                 ordersData = orders;
                 displayOrders(ordersData);
                 loadingMessage.textContent = `Successfully loaded ${orders.length} orders.`;
+                focusOrderFromUrl();
             } catch (err) {
                 console.error('Error loading orders:', err);
                 loadingMessage.textContent = 'Unable to load orders. Please check server connection.';
@@ -170,6 +171,7 @@
             orders.forEach(order => {
                 const tr = document.createElement('tr');
                 tr.className = 'order-row';
+                tr.dataset.orderId = order._id;
                 let driverHTML = '<span class="text-muted">Unassigned</span>';
                 if (order.driver) {
                     driverHTML = `
@@ -232,6 +234,29 @@
                 tbody.appendChild(tr);
             });
             filterOrders();
+        }
+
+        // 由 Drivers 页跳转时带 ?orderId=xxx，定位该订单并打开详情
+        function focusOrderFromUrl() {
+            const targetId = new URLSearchParams(window.location.search).get('orderId');
+            if (!targetId) return;
+            const order = findOrder(targetId);
+            if (!order) return;
+            const row = document.querySelector(
+                '#orders-table-body .order-row[data-order-id="' + CSS.escape(targetId) + '"]'
+            );
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                Array.from(row.children).forEach(cell => {
+                    cell.style.backgroundColor = '#fff4d5';
+                });
+                setTimeout(() => {
+                    Array.from(row.children).forEach(cell => {
+                        cell.style.backgroundColor = '';
+                    });
+                }, 2600);
+            }
+            viewOrderDetails(targetId);
         }
 
         function filterOrders() {

@@ -42,7 +42,7 @@
             </div>
             <div class="panel text-center">
                 <h3 id="onDutyDrivers" class="stats-value text-success">0</h3>
-                <p class="text-muted m-0">On-Duty Drivers</p>
+                <p class="text-muted m-0">Drivers On the Road (In Transit)</p>
             </div>
             <div class="panel text-center">
                 <h3 id="availableDrivers" class="stats-value">0</h3>
@@ -115,7 +115,7 @@
                     There are
                     <strong>${data.drivers.total}</strong> registered drivers.
                     <strong>${data.drivers.onDuty}</strong> drivers are currently
-                    on duty, while
+                    on the road (in transit), while
                     <strong>${data.drivers.standby}</strong> drivers are
                     available / standby.`;
                 document.getElementById('fleetBriefing').innerHTML =

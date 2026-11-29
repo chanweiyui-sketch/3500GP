@@ -11,9 +11,33 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+// 不在响应头暴露技术栈
+app.disable('x-powered-by');
 
-app.use(express.urlencoded({ extended: true }));
+// 基础安全响应头（页面使用内联脚本与 onclick，故 script/style 需允许 inline）
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        + "script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"
+    );
+    next();
+});
+
+// 请求体上限 100KB，超出由错误中间件返回 413
+app.use(express.json({ limit: '100kb' }));
+
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+// 把 Mongoose 校验错误压成一行可读文案
+function validationSummary(err) {
+    return Object.values(err.errors || {})
+        .map(item => item.message)
+        .join(' ');
+}
 
 async function findDriver(identifier, session = null) {
     let query;
@@ -137,11 +161,16 @@ app.post('/api/drivers', async (req, res) => {
             driver: savedDriver
         });
     } catch (err) {
-        console.error('Error creating driver:', err);
-        res.status(400).json({
-            message: 'Error creating driver',
-            error: err.message
-        });
+        console.error('Error creating driver:', err.message);
+        if (err.code === 11000) {
+            return res.status(400).json({ message: 'This Driver ID is already in use.' });
+        }
+        if (err.name === 'ValidationError') {
+            return res.status(400).json({
+                message: 'Invalid driver data. ' + validationSummary(err)
+            });
+        }
+        res.status(400).json({ message: 'Error creating driver' });
     }
 });
 
@@ -273,11 +302,16 @@ app.post('/api/orders', async (req, res) => {
             order: savedOrder
         });
     } catch (err) {
-        console.error('Error creating order:', err);
-        res.status(400).json({
-            message: 'Error creating order',
-            error: err.message
-        });
+        console.error('Error creating order:', err.message);
+        if (err.code === 11000) {
+            return res.status(400).json({ message: 'This Order No. is already in use.' });
+        }
+        if (err.name === 'ValidationError') {
+            return res.status(400).json({
+                message: 'Invalid order data. ' + validationSummary(err)
+            });
+        }
+        res.status(400).json({ message: 'Error creating order' });
     }
 });
 
@@ -418,6 +452,12 @@ app.put('/api/orders/:id/terminate', async (req, res) => {
     }
 });
 
+// 根路径直接进入登录页，避免出现裸 404
+app.get('/', (req, res) => res.redirect('/Homepage.html'));
+
+// 浏览器默认请求图标，返回 204 避免 404 噪音
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 app.use(express.static(path.join(__dirname, 'Web')));
 
 app.use('/api', (req, res) => {
@@ -434,14 +474,29 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-    console.error('Express Error:', err);
     if (res.headersSent) {
         return next(err);
     }
-    res.status(500).json({
+    // 请求体超过上限
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({
+            success: false,
+            message: 'Request body is too large (limit 100 KB).'
+        });
+    }
+    // JSON 语法错误
+    if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid JSON in request body.'
+        });
+    }
+    console.error('Express Error:', err);
+    const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+    res.status(status).json({
         success: false,
-        message: 'Internal Server Error',
-        error: err.message
+        // 5xx 不回传内部错误细节
+        message: status >= 500 ? 'Internal Server Error' : err.message
     });
 });
 
